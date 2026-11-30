@@ -9,7 +9,6 @@ band = "small"
 excludes = [
   ".agents/skills/categories.yaml",
   ".github/workflows/action.yml",
-  ".github/workflows/trufflehog.yml",
   ".pre-commit-config.yaml",
 ]
 
