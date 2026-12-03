@@ -23,5 +23,22 @@
     </noscript>
     <div id="root"></div>
     <script src="./index.js"></script>
+    <!-- Analytics for the hosted copy (COI-4236). www.coilysiren.me serves the
+         loader and decides which hostnames it runs on, and it shows the link. -->
+    <a
+      data-beacon-privacy
+      hidden
+      href="https://www.coilysiren.me/privacy/"
+      style="
+        position: fixed;
+        right: 0.9rem;
+        top: 3.5rem;
+        z-index: 10;
+        font: 12px system-ui, sans-serif;
+        color: #b8c0cc;
+      "
+      >Privacy</a
+    >
+    <script defer src="https://www.coilysiren.me/beacon.js"></script>
   </body>
 </html>
