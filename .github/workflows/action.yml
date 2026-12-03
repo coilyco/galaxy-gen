@@ -46,7 +46,8 @@ jobs:
       - run: npm ci
       - run: npm run build
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.59 installs no chromium on ubuntu 26.04, which ubuntu-latest now is.
+    runs-on: ubuntu-24.04
     # Why 24 and 20m: .agents/skills/coding-galaxy-gen-internals/references/ci-timeouts.md
     timeout-minutes: 20
     needs: [rust, js]
