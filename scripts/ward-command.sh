@@ -173,7 +173,7 @@ case "${1:-}" in
     docker run --rm --platform linux/amd64 -p 8080:8080 "${image}:latest"
     ;;
   *)
-    echo "unknown Ward action: ${1:-}" >&2
+    echo "unknown action: ${1:-}" >&2
     exit 2
     ;;
 esac
