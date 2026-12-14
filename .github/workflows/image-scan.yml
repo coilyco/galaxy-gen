@@ -15,6 +15,6 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: coilyco/.github/actions/image-secret-scan@b560954d97722e1795761353d7e1e64095d7d462
+      - uses: coilyco/.github/actions/image-secret-scan@f2354cd6090ba468ca50e6af403762730f4e3634
         with:
           published-package: galaxy-gen
