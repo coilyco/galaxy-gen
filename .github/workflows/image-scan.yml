@@ -1,0 +1,20 @@
+# Scans what GHCR already holds for this package, on demand (COI-4889).
+name: image-scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan-published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: coilyco/.github/actions/image-secret-scan@b560954d97722e1795761353d7e1e64095d7d462
+        with:
+          published-package: galaxy-gen
