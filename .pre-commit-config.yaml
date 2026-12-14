@@ -18,7 +18,7 @@ repos:
 
   # BEGIN managed by agentic-os/scripts/apply-agentic-os-hooks.py
   - repo: https://github.com/coilyco/agentic-os
-    rev: aos-precommit-v0.124.0
+    rev: aos-precommit-v0.141.0
     hooks:
       - id: catalog-trifecta
       - id: documentation-placement
