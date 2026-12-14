@@ -33,6 +33,8 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: coilyco/.github/actions/image-secret-scan@f2354cd6090ba468ca50e6af403762730f4e3634
+
       - name: Publish immutable galaxy-gen image
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
