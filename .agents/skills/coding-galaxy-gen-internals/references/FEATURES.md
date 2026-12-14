@@ -63,9 +63,9 @@ deterministic event queue, and per-(process, tick) RNG streams from the
 
 - `wasm-pack build` outputs `pkg/`. Webpack 5, Babel, and Tailwind v4 build the
   client. HMR and dual auto-reload via `cargo watch` and `webpack-dev-server`.
-- ESLint, Prettier, TS noEmit, `clippy -D warnings`, `cargo fmt`, and the Ward
-  `debug-sim` structure probe.
-- Ward `ablation-sweep`: switch one candidate force off at a time and compare
+- ESLint, Prettier, TS noEmit, `clippy -D warnings`, `cargo fmt`, and the `just
+  debug-sim` structure probe.
+- `ablation-sweep`: switch one candidate force off at a time and compare
   the stellar-disk metrics. The browser build always runs the shipped physics.
   See [ablation.md](ablation.md).
 - Playwright E2E plus `perf-profile` and `test-perf` GPU specs.

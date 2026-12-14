@@ -69,7 +69,7 @@ Open-source galaxy / n-body / WASM-sim projects worth studying. Surfaced with ad
 
 ## Contributing
 
-External contributors are welcome. The pre-commit pipeline includes the ward lockdown checks and audit trail hooks that guard this workspace. Run them before your first commit, or the hook will fail.
+External contributors are welcome. Run the pre-commit hooks before your first commit, or the commit will fail.
 
 ## Deployment
 
@@ -81,7 +81,7 @@ nginx on k3s. The `build-publish` workflow pushes
 `ghcr.io/coilyco/galaxy-gen:<full-source-sha>` on every push to `main` (COI-3102).
 The deploy repo owns the chart, rollout, and public ingress.
 
-Validate the local image and publisher through Ward:
+Validate the local image and publisher:
 
 ```bash
 just image-publish-check

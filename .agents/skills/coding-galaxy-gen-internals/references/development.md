@@ -53,7 +53,7 @@ To refresh the README animation, start the dev server and run `just capture-read
 - Physics accumulates cartesian acceleration and preserves fractional gas positions between grid transfers
 - Tests are organized in `mod tests_*` blocks at the bottom of `galaxy.rs`
 - Frontend state is managed with React `useState` hooks (no state library)
-- ESLint, Prettier, TypeScript, Rust formatting, Clippy, and browser tests run through the Ward validation surface
+- ESLint, Prettier, TypeScript, Rust formatting, Clippy, and browser tests run through `just` verbs
 
 ## Dependencies
 
