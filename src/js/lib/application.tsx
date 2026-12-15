@@ -7,13 +7,12 @@ import * as recorder from "./recorder";
 const wasm = import("galaxy_gen_backend/galaxy_gen_backend");
 
 /// Fixed sim time-step. Retired as a config surface - the physics
-/// tuning assumes this value. See docs/ui-controls.md.
+/// tuning assumes this value.
 const DT = 0.5;
 
-/// 500x500 = 250k cells. Raised from 250 once gas composited per
-/// screen-space block instead of per cell. See docs/performance.md.
+/// 500x500 = 250k cells.
 const DEFAULT_GALAXY_SIZE = 500;
-/// Fixed seed-mass intensity. Was the ?mass= URL knob; retired.
+/// Fixed seed-mass intensity.
 const SEED_MASS = 25;
 
 const U64_MAX = (1n << 64n) - 1n;
@@ -73,7 +72,7 @@ interface InitialParams {
   /// full lifecycle counter table.
   debug: boolean;
   /// `?ui=0`: start with the panel hidden, so a permalink or recording
-  /// is addressable chrome-free. See docs/ui-controls.md.
+  /// is addressable chrome-free.
   uiHidden: boolean;
   /// `?t=N`: with a seed, auto-generate and fast-forward to this tick -
   /// (seed, size, t) is a complete address for a moment in time.

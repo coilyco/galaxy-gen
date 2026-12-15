@@ -1,4 +1,4 @@
-// Sentry for crashes only (teable:coilyco/deploy#8347): uncaught errors and
+// Sentry for crashes only: uncaught errors and
 // render crashes, fully annotated, with user-data keys scrubbed.
 import * as Sentry from "@sentry/react";
 import type { Breadcrumb, ErrorEvent } from "@sentry/react";

@@ -5,7 +5,7 @@ band = "small"
 # Operational YAML whose inline comments explain the key they sit beside;
 # hoisting them to a header would strip that locality. These duplicate
 # .agentic-os.toml but are NOT dead - removing them turns the suite red in
-# all four files (#78). See galaxy-gen#24 for the original rationale.
+# all four files.
 excludes = [
   ".agents/skills/categories.yaml",
   ".github/workflows/action.yml",

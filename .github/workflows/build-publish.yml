@@ -1,5 +1,5 @@
 # Tests, then builds the image and pushes it to GHCR on every push to main. Rollout stays
-# in coilyco/deploy, and this public repo holds no cluster credentials (COI-3096).
+# in coilyco/deploy, and this public repo holds no cluster credentials.
 name: build-publish
 
 on:

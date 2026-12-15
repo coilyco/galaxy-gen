@@ -1,7 +1,6 @@
 //! Sparse star population. Stars are collisionless points with continuous
 //! positions - they read the coarse gravity field and never occupy grid
-//! cells, so they cannot jam and orbit honestly at any speed. See
-//! docs/processes-events.md.
+//! cells, so they cannot jam and orbit honestly at any speed.
 
 /// Lifecycle stage. A u8 enum plus data, deliberately not a trait object.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,7 +137,6 @@ impl Stars {
     }
 
     /// Renderer packing, one-way out of the sim.
-    /// Field order: docs/galaxy-rust.md.
     pub fn render_data(&self) -> Vec<f32> {
         let n = self.len();
         let mut out = Vec::with_capacity(n * RENDER_FLOATS);
@@ -155,7 +153,6 @@ impl Stars {
     }
 
     /// Full flat serialization for the worker state round-trip.
-    /// Field order and the id-in-f32 argument: docs/galaxy-rust.md.
     pub fn to_flat(&self) -> Vec<f32> {
         let n = self.len();
         let mut out = Vec::with_capacity(n * STAR_FLOATS);

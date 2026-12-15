@@ -1,4 +1,4 @@
-//! Galaxy simulation. See docs/galaxy-rust.md.
+//! Galaxy simulation.
 
 use rand::rngs::StdRng;
 use rand::{RngExt, SeedableRng};
@@ -9,7 +9,7 @@ use crate::process;
 use crate::stars::{Stage, Stars, NO_BINARY, NO_CLUSTER};
 
 /// Scenario presets: a hardcoded `start => end-shape` pair, where the
-/// name is the promise. See docs/scenarios.md.
+/// name is the promise.
 #[wasm_bindgen]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scenario {
@@ -28,12 +28,12 @@ pub enum Scenario {
 }
 
 /// Per-scenario physics targets: seeder plus the constants that steer
-/// 1000 ticks toward the promised shape. See docs/scenarios.md.
+/// 1000 ticks toward the promised shape.
 pub struct ScenarioParams {
     /// Bang core seeder (true) vs irregular smoke seeder (false).
     pub bang: bool,
     /// Flat-curve speed of the static halo, standing in for dark matter.
-    /// Without it the disk freezes or falls in. docs/sim-constants.md.
+    /// Without it the disk freezes or falls in.
     pub v_flat: f32,
     /// Rotation-curve turnover radius as a fraction of the disk radius:
     /// v_c(r) = v_flat * r / sqrt(r^2 + rc^2).
@@ -55,7 +55,7 @@ pub struct ScenarioParams {
     /// Bang: core radius as a fraction of world size.
     pub core_radius_frac: f32,
     /// Bang: per-cell core fill. DRAGON: keep it UNDER the collapse
-    /// threshold or the core stars before it ejects. docs/scenarios.md.
+    /// threshold or the core stars before it ejects.
     pub core_fill_scale: f32,
     /// Bang: m=2 azimuthal modulation depth on the ejection speed - the
     /// two fast lobes become the spiral arms.
@@ -94,7 +94,7 @@ pub struct ScenarioParams {
     /// Irregular: power-law contrast of the smoke field (clumpiness).
     pub smoke_contrast: f32,
     /// Irregular: exponential radial envelope, 0 = flat disk. The
-    /// elliptical seeds its concentration here. docs/scenarios.md.
+    /// elliptical seeds its concentration here.
     pub radial_scale_frac: f32,
     /// Irregular: seeder mass multiplier - rebalances scenarios whose
     /// envelope would otherwise seed a dim galaxy.
@@ -103,16 +103,16 @@ pub struct ScenarioParams {
     /// elliptical - it puffs the cloud instead of letting it pancake).
     pub vel_dispersion: f32,
     /// In-disk star drag, elliptical only. DRAGON: nonzero on a disk
-    /// scenario spins its stars down. docs/scenarios.md.
+    /// scenario spins its stars down.
     pub star_drag: f32,
     /// Newborn orbital ceiling, as a multiple of its own circular speed.
-    /// DRAGON: past ~1.41 a birth never comes back. docs/stellar-heating.md.
+    /// DRAGON: past ~1.41 a birth never comes back.
     pub birth_orbit_ratio_cap: f32,
     /// Isotropic random birth velocity, in local circular speeds. The
-    /// elliptical's spheroid is made of it. docs/stellar-heating.md.
+    /// elliptical's spheroid is made of it.
     pub birth_velocity_dispersion: f32,
     /// Point-vs-diffuse luminosity cut. DRAGON: the elliptical uses 0 -
-    /// its spheroid IS the faint population. docs/stellar-population.md.
+    /// its spheroid IS the faint population.
     pub resolved_luminosity_floor: f32,
 }
 
@@ -265,7 +265,7 @@ impl Scenario {
 }
 
 /// Per-tick reduction of one association. Authoritative state stays on
-/// each star's `cluster_id`. See docs/stellar-population.md.
+/// each star's `cluster_id`.
 #[derive(Clone, Copy, Default)]
 struct AssociationAggregate {
     mass: f32,
@@ -303,7 +303,6 @@ pub struct Galaxy {
     acc_x: Vec<f32>,
     acc_y: Vec<f32>,
 
-    // See docs/galaxy-rust.md for buffer layout rationale.
     vel_x: Vec<f32>,
     vel_y: Vec<f32>,
     frac_x: Vec<f32>,
@@ -325,7 +324,6 @@ pub struct Galaxy {
 
     pub(crate) stars: Stars,
     /// Central black hole point mass, live in both particle systems.
-    /// See docs/black-hole.md.
     bh_mass: f32,
     /// Seed-time black hole mass; the renderer scales the lens depth by
     /// sqrt(bh_mass / bh_mass_initial).
@@ -379,11 +377,10 @@ pub struct Galaxy {
 }
 
 impl Galaxy {
-    // See docs/galaxy-rust.md for constant rationale.
     pub const GRAVATIONAL_CONSTANT: f32 = 5.0e-4;
     const SOFTENING_SQ: f32 = 1.0;
     /// One cell per tick, the transfer scheme's hard ceiling. The
-    /// rotation curve runs right at it. docs/sim-constants.md.
+    /// rotation curve runs right at it.
     const MAX_SUBGRID_STEP: f32 = 1.0;
     /// Integer r^2 below which gravity flips repulsive, a contact-pressure
     /// proxy. DRAGON: without it everything merges to one cell.
@@ -392,13 +389,13 @@ impl Galaxy {
     /// cores saturate rather than collapse to a point.
     const CELL_MASS_CAP: u32 = 128;
     /// Velocity kept when a full cell rejects a mover. DRAGON: reflecting
-    /// or damping thermalizes disk rotation. docs/sim-constants.md.
+    /// or damping thermalizes disk rotation.
     const BLOCKED_FRICTION: f32 = 1.0;
     /// Gas boundary spring. DRAGON: the density ridge it creates is load
-    /// bearing - banding it broke four tests. docs/integrator.md.
+    /// bearing - banding it broke four tests.
     const CONFINE_STIFFNESS: f32 = 0.02;
     /// Star hard clip, as a multiple of the disk radius. The band between
-    /// diverges at the clip, so nothing reaches it. docs/integrator.md.
+    /// diverges at the clip, so nothing reaches it.
     const HARD_CLIP_FACTOR: f32 = 3.0;
     /// Gradient scale for the halo repulsion.
     const HALO_STIFFNESS: f32 = 0.04;
@@ -414,10 +411,10 @@ impl Galaxy {
     /// Coarse gravity-field resolution (per axis).
     const FIELD_RES: usize = 64;
     /// Quarter-strength coarse field, so stars orbit at half the gas
-    /// pace. Intended look, not an accident. docs/sim-constants.md.
+    /// pace. Intended look, not an accident.
     const STAR_FIELD_SCALE: f32 = 0.25;
     /// Share of the gas density-wave force that also acts on stars. Zero:
-    /// measured to cost support and buy nothing. docs/stellar-heating.md.
+    /// measured to cost support and buy nothing.
     const STAR_WAVE_COUPLING: f32 = 0.0;
     /// Multiplier on the field's gravity term, before STAR_FIELD_SCALE:
     /// clumps bite harder without changing the halo-set orbital pace.
@@ -431,7 +428,7 @@ impl Galaxy {
     /// the first stellar generation completes.
     const INITIAL_METALLICITY: f32 = 0.004;
     // Stellar population: Salpeter-flavored IMF, luminosity ~ m^2,
-    // lifetime falling steeply with mass. docs/stellar-population.md.
+    // lifetime falling steeply with mass.
     const STAR_MASS_MIN: f32 = 3.0;
     const STAR_MASS_MAX: f32 = 120.0;
     const IMF_ALPHA: f32 = 2.35;
@@ -440,7 +437,7 @@ impl Galaxy {
     /// Max stars spawned per birth event (render + integration budget).
     const BIRTH_MAX_STARS: usize = 24;
     /// DRAGON: the population's only real sink - without it the resolved
-    /// count grows without bound. docs/stellar-population.md.
+    /// count grows without bound.
     const RESOLVED_LUMINOSITY_FLOOR: f32 = 100.0;
     /// Radius beyond which a sustained orbit becomes unresolved halo light.
     const STELLAR_HALO_MIX_RADIUS: f32 = 1.18;
@@ -456,7 +453,7 @@ impl Galaxy {
     const WHITE_DWARF_RESOLVED_AGE: f32 = 1_200.0;
 
     // Uniform-seed structure: domain-warped fBm shaped into smoke, plus a
-    // two-arm overdensity the shear pinwheels. docs/scenarios.md.
+    // two-arm overdensity the shear pinwheels.
     pub(crate) const SMOKE_OCTAVE_RES: [usize; 4] = [6, 12, 24, 48];
     const SMOKE_WARP: f32 = 0.11;
     /// fBm clusters near its mean: stretch about a dark center so voids
@@ -472,11 +469,11 @@ impl Galaxy {
     // Cloud collapse: dense and un-irradiated for N consecutive scans.
     // DRAGON: no velocity gate - it anti-selects proto-clusters.
     const COLLAPSE_HEAT_TRIGGER: u8 = 6;
-    /// Disk gate, retuned from 20 with #70's birth cap: capped stars stay
-    /// in the disk and irradiate it, so 20 throttled formation 44%.
+    /// Disk gate. Capped stars stay in the disk and irradiate it, so 20
+    /// throttled formation 44%.
     const COLLAPSE_RADIATION_RESIST: f32 = 80.0;
     /// DRAGON: the elliptical keeps 20. At 80 its extra supernovae sweep
-    /// gas into an annulus and it fails its own ring check (#70).
+    /// gas into an annulus and it fails its own ring check.
     const ELLIPTICAL_RADIATION_RESIST: f32 = 20.0;
     /// Resolved gate level for this galaxy's scenario.
     fn collapse_radiation_resist(&self) -> f32 {
@@ -499,14 +496,14 @@ impl Galaxy {
     /// speed. Escape is ~1.41, so anything near it launches the disk.
     const BIRTH_ORBIT_RATIO_CAP: f32 = 1.06;
     /// Disk-scenario birth dispersion. Real disks are not perfectly cold,
-    /// and 0.3 costs little rotational support. docs/stellar-heating.md.
+    /// and 0.3 costs little rotational support.
     const DISK_BIRTH_DISPERSION: f32 = 0.3;
     /// Stars read the azimuthal average of the coarse field, not the
-    /// field itself. Why: docs/stellar-heating.md.
+    /// field itself.
     const STAR_FIELD_AXISYMMETRIC: bool = true;
 
     // Stellar associations: one shared orbit and a fading binding
-    // potential, tide-released. docs/stellar-population.md.
+    // potential, tide-released.
     const ASSOCIATION_JOIN_RADIUS: f32 = 3.2;
     const ASSOCIATION_JOIN_MAX_AGE: f32 = 32.0;
     const ASSOCIATION_BIRTH_RADIUS: f32 = 0.9;
@@ -537,7 +534,7 @@ impl Galaxy {
     const RAD_DISSIPATE_THRESHOLD: f32 = 60.0;
 
     // Observable closed fountain cycle, standing in for delayed feedback
-    // and cooling without adding baryons. See docs/galaxy-rust.md.
+    // and cooling without adding baryons.
     const FOUNTAIN_PERIOD: u64 = 480;
     const FOUNTAIN_COLD_MIDPOINT: f32 = 0.50;
     const FOUNTAIN_COLD_AMPLITUDE: f32 = 0.10;
@@ -548,7 +545,7 @@ impl Galaxy {
     const FOUNTAIN_PACKET_MASS: u16 = 4;
 
     // Supernovae: heavy stars past lifetime detonate, return most of
-    // their mass, and leave neutron stars. docs/stellar-evolution.md.
+    // their mass, and leave neutron stars.
     const SN_MASS_THRESHOLD: f32 = 30.0;
     const SN_GAS_RETURN: f32 = 0.8;
     /// Newly synthesized heavy elements as a share of progenitor mass.
@@ -583,7 +580,7 @@ impl Galaxy {
     const TRANSIENT_WINDOW: u64 = 90;
 
     // Black hole lifecycle: accretion, capture, and a wildly exaggerated
-    // Hawking dM/dt = -k/M^2. docs/black-hole.md.
+    // Hawking dM/dt = -k/M^2.
     const BH_ACCRETION_RADIUS: i32 = 2;
     const BH_ACCRETION_FRACTION: f32 = 0.01;
     /// Inner disk over which weak viscosity bleeds angular momentum. The
@@ -598,7 +595,7 @@ impl Galaxy {
     const HAWKING_COEFF: f32 = 12_000.0;
 
     // Quasar lifecycle: age floor plus a growth gate, then a brief pulsed
-    // active phase. docs/black-hole.md.
+    // active phase.
     const QUASAR_GROWTH_TRIGGER: f32 = 1.20;
     const QUASAR_RATE_TRIGGER: f32 = 0.00025;
     const QUASAR_EARLIEST_TICK: u64 = 1_000;
@@ -745,7 +742,6 @@ impl Galaxy {
             false => {
                 if additional > 0 {
                     // Three fBm stacks - density plus two warp components.
-                    // See docs/scenarios.md.
                     let make_octaves = |rng: &mut dyn rand::Rng| -> Vec<Vec<f32>> {
                         Galaxy::SMOKE_OCTAVE_RES
                             .iter()
@@ -816,7 +812,7 @@ impl Galaxy {
                         let u = (x / size + 0.5).clamp(0.0, 1.0);
                         let v = (y / size + 0.5).clamp(0.0, 1.0);
                         // Domain warp so structure curls instead of
-                        // pooling. docs/scenarios.md.
+                        // pooling.
                         let wu = u + Galaxy::SMOKE_WARP * (fbm(&warp_x_oct, u, v) - 0.5);
                         let wv = v + Galaxy::SMOKE_WARP * (fbm(&warp_y_oct, u, v) - 0.5);
                         let d = fbm(&density_oct, wu, wv);
@@ -838,7 +834,7 @@ impl Galaxy {
                         }
                     }
                     // DRAGON: normalize the budget or thin draws dissolve
-                    // before t=1000. docs/scenarios.md.
+                    // before t=1000.
                     let w_sum: f64 = weights.iter().map(|&(_, w)| w as f64).sum();
                     let target = additional as f64
                         * 0.5
@@ -861,8 +857,7 @@ impl Galaxy {
                 }
                 let core_radius = (size * p.core_radius_frac).max(2.0);
                 let core_r2 = core_radius * core_radius;
-                // `additional` is the intensity knob (fixed SEED_MASS
-                // constant on the JS side; the URL knob is retired).
+                // `additional` is the intensity knob.
                 let core_fill = ((additional as f32 * p.core_fill_scale) as u16).max(40);
                 // SoA lanes: a range loop indexes every array, an iterator one.
                 #[allow(clippy::needless_range_loop)]
@@ -885,10 +880,10 @@ impl Galaxy {
                     mass[i] = (fill as f32 * edge) as u16;
                 }
                 // Keyed to the core's own escape velocity: a fixed speed
-                // jams into a ball at large sizes. docs/scenarios.md.
+                // jams into a ball at large sizes.
                 let m_core: f64 = mass.iter().map(|&m| m as f64).sum();
                 // DRAGON: budget the halo potential too, or ejecta stall
-                // short of the ring. docs/scenarios.md.
+                // short of the ring.
                 let v_esc_sq = 2.0 * Galaxy::GRAVATIONAL_CONSTANT * m_core as f32 / core_radius;
                 let rc_b = p.halo_core_frac * disk_r;
                 let rt = p.eject_target_frac * disk_r;
@@ -896,7 +891,7 @@ impl Galaxy {
                     p.v_flat * p.v_flat * ((rt * rt + rc_b * rc_b) / (rc_b * rc_b)).ln();
                 let v_eject = p.eject_factor * (v_esc_sq + halo_climb_sq).sqrt();
                 // Two-lobed ejection winds into arms; zero depth gives the
-                // ring's symmetric shell. docs/scenarios.md.
+                // ring's symmetric shell.
                 let lobe_phase = rng.random_range(0.0f32..std::f32::consts::TAU);
                 let (swirl_cos, swirl_sin) = (p.eject_swirl.cos(), p.eject_swirl.sin());
                 for i in 0..self.n {
@@ -921,7 +916,7 @@ impl Galaxy {
         }
 
         // DRAGON: seed at the combined self-gravity + halo equilibrium
-        // speed, or the disk free-falls. docs/scenarios.md.
+        // speed, or the disk free-falls.
         let mut order: Vec<usize> = (0..self.n).collect();
         let r2_of = |i: usize, xs: &[i16], ys: &[i16]| {
             let x = xs[i] as f32 - cx;
@@ -1145,7 +1140,7 @@ impl Galaxy {
     }
 
     /// Renderer transients per recent executed event. One-way out of the
-    /// sim. Field order: docs/galaxy-rust.md.
+    /// sim.
     pub fn render_transients(&self) -> Vec<f32> {
         let size = self.size as i32;
         let mut out = Vec::new();
@@ -1328,7 +1323,7 @@ impl Galaxy {
     }
 
     /// Coarse-field state, opaque to JS. DRAGON: mid-tick derived, so
-    /// rebuilding after restore forks the trajectory. docs/galaxy-rust.md.
+    /// rebuilding after restore forks the trajectory.
     pub fn sim_state_field(&self) -> Vec<f32> {
         let mut out = self.field_ax.clone();
         out.extend_from_slice(&self.field_ay);
@@ -1350,8 +1345,7 @@ impl Galaxy {
         }
     }
 
-    /// Versioned scheduler/event/RNG state. Layout and version history:
-    /// docs/galaxy-rust.md.
+    /// Versioned scheduler/event/RNG state.
     pub fn sim_state_meta(&self) -> Vec<u32> {
         let heat_words = self.n.div_ceil(4);
         let mut out = Vec::with_capacity(35 + heat_words + self.n * 2 + 6);
@@ -1532,7 +1526,7 @@ impl Galaxy {
 #[cfg(not(target_arch = "wasm32"))]
 impl Galaxy {
     /// [`Galaxy::tick`] with a timer per phase, filling `out` as
-    /// `[clone, ..per process.., events]`. docs/performance.md.
+    /// `[clone, ..per process.., events]`.
     pub fn tick_instrumented(&self, time: f32, out: &mut Vec<std::time::Duration>) -> Galaxy {
         use std::time::{Duration, Instant};
         let registry = process::registry();
@@ -1570,7 +1564,7 @@ impl Galaxy {
     }
 
     /// Do stars sit where the gas is? The arm-tracing metric, blind to
-    /// kinematics on purpose. docs/star-metrics.md.
+    /// kinematics on purpose.
     pub fn stellar_arm_affinity(&self) -> f32 {
         const BINS: usize = 6;
         const MIN_BIN_STARS: u32 = 20;
@@ -1630,7 +1624,7 @@ impl Galaxy {
     }
 
     /// Central fraction for one age window. Against the all-ages number
-    /// it splits born-concentrated from migrated. docs/star-metrics.md.
+    /// it splits born-concentrated from migrated.
     pub fn central_fraction_for_age(&self, min_age: f32, max_age: f32, radius_frac: f32) -> f32 {
         let center = self.size as f32 * 0.5;
         let inner = self.disk_radius() * radius_frac;
@@ -1656,13 +1650,13 @@ impl Galaxy {
     }
 
     /// v_rot / sigma over the luminous disk - the metric that separates a
-    /// disk from a mush. Prefer it over scirc. docs/star-metrics.md.
+    /// disk from a mush. Prefer it over scirc.
     pub fn rotation_dispersion_ratio(&self) -> f32 {
         self.rotation_dispersion_ratio_for_age(0.0, f32::INFINITY)
     }
 
     /// vsig for one age cohort. Separates born-hot from heated-after, which
-    /// the pooled number cannot. docs/star-metrics.md.
+    /// the pooled number cannot.
     pub fn rotation_dispersion_ratio_for_age(&self, min_age: f32, max_age: f32) -> f32 {
         const BINS: usize = 8;
         /// Below this a bin's dispersion is noise, not a measurement.
@@ -1730,7 +1724,7 @@ impl Galaxy {
     }
 
     /// DRAGON: DO NOT TUNE AGAINST THIS - it scores an eccentric orbit at
-    /// pericenter as a good disk. Use vsig. docs/star-metrics.md.
+    /// pericenter as a good disk. Use vsig.
     pub fn star_circular_ratio(&self) -> f32 {
         let center = self.size as f32 * 0.5;
         let disk_r = self.disk_radius();
@@ -1762,7 +1756,7 @@ impl Galaxy {
     }
 
     /// The same ratio a newborn would be handed right now: splits born
-    /// wrong from drifted wrong. docs/star-metrics.md.
+    /// wrong from drifted wrong.
     pub fn birth_circular_ratio(&self, radius_frac: f32) -> f32 {
         let r = (self.disk_radius() * radius_frac).max(1e-3);
         let v_circ = self.association_circular_speed(r);
@@ -1775,8 +1769,7 @@ impl Galaxy {
         // so the worst case a newborn can inherit is that cap.
         let mut target = (Galaxy::BIRTH_GAS_VEL_CAP + stellar_support + background_support)
             .min(Galaxy::ASSOCIATION_ORBIT_SPEED_CAP);
-        // DRAGON: mirror the birth site's clamp exactly. #66 reported an
-        // uncapped ratio while births were capped, and retracted.
+        // DRAGON: mirror the birth site's clamp exactly.
         let ratio = crate::ablation::ablation()
             .birth_orbit_ratio_cap
             .unwrap_or(self.scenario.params().birth_orbit_ratio_cap);
@@ -1969,7 +1962,7 @@ impl Galaxy {
     }
 
     /// Resolved stars per unit area inside 0.35 disk radii: the amount, where
-    /// every other star metric reads shape. docs/star-metrics.md.
+    /// every other star metric reads shape.
     pub fn core_star_density(&self) -> f32 {
         let center = self.size as f32 * 0.5;
         let disk_r = self.disk_radius();
@@ -2098,7 +2091,7 @@ impl Galaxy {
     }
 
     /// Rotating logarithmic density-wave potential, normal to the arm
-    /// phase so gas crosses and compresses. docs/morphology.md.
+    /// phase so gas crosses and compresses.
     pub(crate) fn process_spiral_density_wave(&mut self, time: f32) {
         let p = self.scenario.params();
         if p.spiral_wave_strength <= 0.0 {
@@ -2140,7 +2133,7 @@ impl Galaxy {
         }
 
         // Stars feel the arms at a fraction - currently zero, measured to
-        // buy no arm tracing. docs/stellar-heating.md.
+        // buy no arm tracing.
         let coupling = Galaxy::star_wave_coupling();
         if coupling > 0.0 {
             for s in 0..self.stars.len() {
@@ -2173,7 +2166,7 @@ impl Galaxy {
     }
 
     /// Axisymmetric annular potential on gas: ejecta cross and settle into
-    /// the minimum. docs/morphology.md.
+    /// the minimum.
     pub(crate) fn process_ring_density_wave(&mut self, time: f32) {
         let p = self.scenario.params();
         if p.ring_wave_strength <= 0.0 {
@@ -2198,8 +2191,7 @@ impl Galaxy {
             self.acc_y[i] += radial_force * y / r;
         }
 
-        // Stars feel the annulus at the same fraction as the arms. See
-        // docs/stellar-heating.md.
+        // Stars feel the annulus at the same fraction as the arms.
         let coupling = Galaxy::star_wave_coupling();
         if coupling > 0.0 {
             for s in 0..self.stars.len() {
@@ -2291,7 +2283,7 @@ impl Galaxy {
         let cell = size_f / res as f32;
         let theta_sq = Galaxy::THETA * Galaxy::THETA;
         // Halo term baked in so stars and births feel it, at half the gas
-        // curve and quarter strength. docs/sim-constants.md.
+        // curve and quarter strength.
         let p = self.scenario.params();
         let center = size_f * 0.5;
         let rc = p.halo_core_frac * self.disk_radius();
@@ -2339,7 +2331,7 @@ impl Galaxy {
     }
 
     /// One 3x3 box-blur pass, edges clamped. Ablation only: measured not to
-    /// substitute for axisymmetrization. docs/stellar-heating.md.
+    /// substitute for axisymmetrization.
     fn smooth_star_field(&mut self) {
         let res = Galaxy::FIELD_RES;
         let mut out_x = vec![0.0f32; res * res];
@@ -2364,7 +2356,7 @@ impl Galaxy {
     }
 
     /// Azimuthal average of the field: no arms, no clumps, same radial
-    /// profile and circular speed. Ships. docs/stellar-heating.md.
+    /// profile and circular speed. Ships.
     fn axisymmetrize_star_field(&mut self) {
         let res = Galaxy::FIELD_RES;
         let cell = self.size as f32 / res as f32;
@@ -2411,7 +2403,7 @@ impl Galaxy {
         }
     }
 
-    /// Scale on the sim's absolute length constants. 1.0 unless a #70
+    /// Scale on the sim's absolute length constants. 1.0 unless an
     /// ablation asks otherwise; wasm never does.
     fn length_scale(&self) -> f32 {
         match crate::ablation::ablation().length_reference_size {
@@ -2420,7 +2412,7 @@ impl Galaxy {
         }
     }
 
-    /// Share of the density-wave force acting on stars, unless a #66
+    /// Share of the density-wave force acting on stars, unless an
     /// ablation overrides it. wasm never does.
     fn star_wave_coupling() -> f32 {
         crate::ablation::ablation()
@@ -2509,7 +2501,7 @@ impl Galaxy {
     }
 
     /// Circular support from an azimuthal average, so a birth orbit is not
-    /// aimed at the nearest clump. docs/stellar-population.md.
+    /// aimed at the nearest clump.
     fn association_circular_speed(&self, radius: f32) -> f32 {
         if radius < 1e-3 {
             return 0.0;
@@ -2571,7 +2563,7 @@ impl Galaxy {
         let disk_drag = (-self.scenario.params().star_drag * time).exp();
 
         // Release is a lifecycle mutation only: the star keeps its exact
-        // phase-space state. docs/stellar-population.md.
+        // phase-space state.
         let mut associations = self.association_aggregates();
         let tidal_radii: Vec<f32> = associations
             .iter()
@@ -2606,7 +2598,7 @@ impl Galaxy {
         let mut binding_ay = vec![0.0f32; self.stars.len()];
         let mut recoil_x = vec![0.0f32; associations.len()];
         let mut recoil_y = vec![0.0f32; associations.len()];
-        // #66 ablation: zero the binding arrays rather than skip the loop,
+        // Ablation: zero the binding arrays rather than skip the loop,
         // so release and integration stay untouched.
         let bind = !crate::ablation::ablation().no_association_binding;
         let binding_soften = self.length_scale() * self.length_scale();
@@ -2819,7 +2811,7 @@ impl Galaxy {
     }
 
     /// Exchange visible disk gas with the hot halo on a feedback/cooling
-    /// limit cycle. See docs/galaxy-rust.md.
+    /// limit cycle.
     pub(crate) fn process_gas_fountain(&mut self, _time: f32) {
         if self.stars.is_empty() && self.halo_gas_mass == 0 {
             return;
@@ -3013,7 +3005,7 @@ impl Galaxy {
                 && self.stars.binary_id[i] == NO_BINARY
                 && self.stars.age[i] >= Galaxy::WHITE_DWARF_RESOLVED_AGE;
             // Too faint to read as a point is diffuse light. Association
-            // members exempt. docs/stellar-population.md.
+            // members exempt.
             let unresolvably_faint = floor > 0.0
                 && stage == Stage::MainSequence
                 && self.stars.cluster_id[i] == NO_CLUSTER
@@ -3044,7 +3036,6 @@ impl Galaxy {
     }
 
     /// Advance ages by dt x cadence, then run the death channels.
-    /// See docs/stellar-evolution.md.
     pub(crate) fn process_stellar_aging(&mut self, time: f32) {
         let elapsed = time * 8.0;
         let tick = self.tick_count;
@@ -3397,7 +3388,7 @@ impl Galaxy {
     }
 
     /// A mature white-dwarf pair disrupts completely, with an explicit
-    /// metal yield. docs/processes-events.md.
+    /// metal yield.
     fn handle_type_ia_supernova(&mut self, ev: &Event) {
         let (Some(source), Some(target)) = (
             self.stars.index_of_id(ev.source),
@@ -3480,7 +3471,7 @@ impl Galaxy {
     }
 
     /// Merge a neutron-star pair into one remnant, emitting the burst as a
-    /// causal follow-up. docs/processes-events.md.
+    /// causal follow-up.
     fn handle_neutron_star_merger(&mut self, ev: &Event) {
         let (Some(source), Some(target)) = (
             self.stars.index_of_id(ev.source),
@@ -3571,7 +3562,7 @@ impl Galaxy {
     }
 
     /// Two opposed outflows while the nucleus is lit, on the existing
-    /// integrator paths so mass stays accounted. docs/black-hole.md.
+    /// integrator paths so mass stays accounted.
     pub(crate) fn process_quasar_feedback(&mut self, _time: f32) {
         if self.quasar_ticks_remaining == 0 {
             self.quasar_cooldown = self.quasar_cooldown.saturating_sub(1);
@@ -3640,7 +3631,7 @@ impl Galaxy {
     }
 
     /// The hole feeds on core gas and marks stars for capture; the swallow
-    /// is next tick's event. docs/black-hole.md.
+    /// is next tick's event.
     pub(crate) fn process_bh_accretion(&mut self, time: f32) {
         if self.bh_mass <= 0.0 {
             return;
@@ -3755,7 +3746,7 @@ impl Galaxy {
     }
 
     /// Hawking dM = -k/M^2: negligible while fat, runaway once small.
-    /// Real shape, exaggerated rate. docs/black-hole.md.
+    /// Real shape, exaggerated rate.
     pub(crate) fn process_bh_evaporation(&mut self, time: f32) {
         if self.bh_mass <= 0.0 {
             return;
@@ -3861,7 +3852,7 @@ impl Galaxy {
     }
 
     /// Spawn a cluster from the budget: IMF draws summing to the budget
-    /// exactly, one shared orbit. docs/stellar-population.md.
+    /// exactly, one shared orbit.
     fn handle_star_birth(&mut self, ev: &Event) {
         let p = self.scenario.params();
         let i = ev.target as usize;
@@ -3898,7 +3889,7 @@ impl Galaxy {
             masses[hi] += remaining;
         }
         // Split heavy births into equal partners; component mass alone
-        // picks the later death channel. docs/processes-events.md.
+        // picks the later death channel.
         let mut expanded: Vec<f32> = Vec::with_capacity(Galaxy::BIRTH_MAX_STARS);
         let mut binary_ids: Vec<u32> = Vec::with_capacity(Galaxy::BIRTH_MAX_STARS);
         for mass in masses {
@@ -3944,7 +3935,7 @@ impl Galaxy {
         }
 
         // DRAGON: keep the prograde component, drop most of the radial one.
-        // Inheriting the plunge empties the disk. docs/stellar-heating.md.
+        // Inheriting the plunge empties the disk.
         let rx = cx - center;
         let ry = cy - center;
         let galactic_r = (rx * rx + ry * ry).sqrt().max(1e-3);
@@ -3961,7 +3952,7 @@ impl Galaxy {
         let mut target_tangential =
             (gas_tangential.max(0.0) + smooth_support).min(Galaxy::ASSOCIATION_ORBIT_SPEED_CAP);
         // DRAGON: the absolute cap alone hands newborns 2-3x their own
-        // circular speed, past escape. Ratio cap is load-bearing (#70).
+        // circular speed, past escape. Ratio cap is load-bearing.
         let ratio = crate::ablation::ablation()
             .birth_orbit_ratio_cap
             .unwrap_or(p.birth_orbit_ratio_cap);
@@ -4039,7 +4030,7 @@ impl Galaxy {
             let dx = px - association_x;
             let dy = py - association_y;
             let local_r = (dx * dx + dy * dy).sqrt();
-            // #66 ablation: born cold, every member on the association's
+            // Ablation: born cold, every member on the association's
             // center-of-mass orbit exactly.
             let speed = if local_r > 1e-3 && !crate::ablation::ablation().no_birth_dispersion {
                 (Galaxy::ASSOCIATION_BINDING_G * combined_mass / (local_r + 0.8)).sqrt()
@@ -4054,7 +4045,7 @@ impl Galaxy {
                 (0.0, 0.0)
             };
             // Isotropic dispersion over the association's own motion,
-            // drawn before the mean subtraction. docs/stellar-heating.md.
+            // drawn before the mean subtraction.
             let sigma = crate::ablation::ablation()
                 .birth_velocity_dispersion
                 .unwrap_or(p.birth_velocity_dispersion);
@@ -4154,7 +4145,7 @@ impl Galaxy {
     }
 
     /// Stateless per-(process, tick) RNG stream, so adding a process never
-    /// shifts another's draws. docs/processes-events.md.
+    /// shifts another's draws.
     pub(crate) fn rng_stream(&self, process_id: u64) -> StdRng {
         let mixed = splitmix64(
             self.master_seed
@@ -4164,7 +4155,6 @@ impl Galaxy {
     }
 
     /// Derived main-sequence attributes from mass alone.
-    /// See docs/stellar-population.md.
     fn star_attrs(mass: f32) -> (f32, f32, f32) {
         let m = mass.max(1.0);
         let lifetime = Galaxy::STAR_LIFETIME_COEFF * (30.0 / m).powi(2);
@@ -4322,7 +4312,6 @@ impl Galaxy {
         let max_step = Galaxy::MAX_SUBGRID_STEP;
         let p = self.scenario.params();
         // Flow relaxation, not drag: the attractor is a rotating disk.
-        // See docs/integrator.md.
         let flow_decay = (-p.flow_drag * time).exp();
         // Halo rotation curve v_c(r) = v_flat r / sqrt(r^2 + rc^2).
         let center = self.size as f32 * 0.5;
@@ -4331,7 +4320,7 @@ impl Galaxy {
         let rc2 = rc * rc;
         let v_flat2 = p.v_flat * p.v_flat;
         // Halo pull and boundary spring live here, not in the kernels, so
-        // all three force paths inherit them. docs/integrator.md.
+        // all three force paths inherit them.
         for i in 0..self.n {
             if self.mass[i] == 0 {
                 continue;
@@ -4375,7 +4364,7 @@ impl Galaxy {
         let mut frac_next_y = vec![0.0f32; self.n];
 
         // Pass 1 records intent only. DRAGON: one sequential sweep freezes
-        // every dense cloud. docs/integrator.md.
+        // every dense cloud.
         let mut want_vx = vec![0.0f32; self.n];
         let mut want_vy = vec![0.0f32; self.n];
         let mut want_fx = vec![0.0f32; self.n];
@@ -4415,7 +4404,7 @@ impl Galaxy {
             vy = uy + (vy - uy) * flow_decay;
 
             // DRAGON: clamp the VECTOR norm, not each axis, or rings shred
-            // into a 4-blob pinwheel. docs/integrator.md.
+            // into a 4-blob pinwheel.
             let mut dx = vx * time;
             let mut dy = vy * time;
             let step_len_sq = dx * dx + dy * dy;
@@ -4466,7 +4455,7 @@ impl Galaxy {
         }
 
         // Pass 2 admits only against CONFIRMED departures. DRAGON: trusting
-        // intent collapses clouds into a mega-blob. docs/integrator.md.
+        // intent collapses clouds into a mega-blob.
         const RESOLVE_ITERATIONS: usize = 3;
         // 0 = pending, 1 = moving (admitted), 2 = staying.
         let mut resolved = vec![0u8; self.n];
@@ -4562,7 +4551,7 @@ impl Galaxy {
         self.transport_structured_gas(time);
 
         // Overflow shedding. DRAGON: without it a capped region gridlocks
-        // permanently. docs/integrator.md.
+        // permanently.
         let cap = Galaxy::CELL_MASS_CAP as u16;
         for i in 0..self.n {
             let m = self.mass[i];
@@ -4606,7 +4595,7 @@ impl Galaxy {
     }
 
     /// Isothermal pressure as a conservative mass flux - acceleration alone
-    /// cannot keep a cloud resolved. docs/integrator.md.
+    /// cannot keep a cloud resolved.
     fn transport_structured_gas(&mut self, time: f32) {
         let p = self.scenario.params();
         let diffusion = (p.gas_pressure * time).clamp(0.0, 0.45);
@@ -4861,7 +4850,7 @@ impl Node {
 }
 
 /// Traversal-time node: 24 bytes against the build node's 48, for a walk
-/// that makes 21M visits a tick. docs/performance.md part three.
+/// that makes 21M visits a tick.
 #[derive(Clone, Copy)]
 struct HotNode {
     com_x: f32,
@@ -4873,8 +4862,7 @@ struct HotNode {
     /// First of `child_count` children, laid out contiguously by
     /// `compact`. Meaningless when the count is zero.
     first_child: u32,
-    /// Zero means leaf. This is the same question the build's `leaf` flag
-    /// used to answer, now free: the count has to be here anyway.
+    /// Zero means leaf.
     child_count: u8,
 }
 
@@ -4913,7 +4901,7 @@ fn build_quadtree(px: &[f32], py: &[f32], pm: &[f32], ox: f32, oy: f32, size: f3
 }
 
 /// Copy the build arena into depth-first traversal order, children
-/// contiguous. Replaces the old leaf-flag pass. docs/performance.md.
+/// contiguous.
 fn compact(build: &[Node], src: usize, slot: usize, out: &mut Vec<HotNode>) {
     let n = &build[src];
 
@@ -5412,7 +5400,6 @@ mod tests_dynamics {
     use super::*;
 
     /// Known-answer calibration for vsig and arm affinity.
-    /// Why these exist at all: docs/star-metrics.md.
     #[test]
     fn test_stellar_arm_affinity_detects_stars_sitting_in_the_gas() {
         let size = 80u16;
@@ -5543,7 +5530,7 @@ mod tests_dynamics {
     }
 
     /// Known-answer calibration for the age split: generational offset
-    /// against real heating. docs/star-metrics.md.
+    /// against real heating.
     #[test]
     fn test_age_split_tells_generational_offset_from_actual_heating() {
         let size = 100u16;
@@ -5678,7 +5665,7 @@ mod tests_dynamics {
     }
 
     /// Axisymmetrization must not change the rotation curve, or it measures
-    /// a different galaxy. docs/star-metrics.md.
+    /// a different galaxy.
     #[test]
     fn test_axisymmetrizing_the_field_keeps_the_rotation_curve_and_drops_the_arms() {
         let size = 200u16;
@@ -5716,7 +5703,7 @@ mod tests_dynamics {
     }
 
     /// Smoothing must leave field strength alone, or its result cannot be
-    /// attributed. docs/star-metrics.md.
+    /// attributed.
     #[test]
     fn test_smoothing_the_field_removes_roughness_without_moving_the_mean() {
         let size = 200u16;
@@ -5880,7 +5867,7 @@ mod tests_dynamics {
     }
 
     /// Scenario-test domain. DRAGON: the sim's length scales are absolute,
-    /// so a smaller size is a different setup. docs/stellar-heating.md.
+    /// so a smaller size is a different setup.
     pub(super) const SCENARIO_TEST_SIZE: u16 = 250;
 
     #[test]
@@ -5921,10 +5908,10 @@ mod tests_dynamics {
             }
         }
         // Nothing asserted the star field existed, so an over-firing drain took
-        // this to 2% with every bar green. Seed 42 runs 7.4k. galaxy-gen#7051.
+        // this to 2% with every bar green. Seed 42 runs 7.4k.
         assert!(min_stars.0 >= 4000, "star field collapsed at {min_stars:?}");
-        // Mean plus floor, not a bare min: real arms are transient (galaxy-gen#70).
-        // Bars calibrated on linux, which ships. macOS reads higher (galaxy-gen#73).
+        // Mean plus floor, not a bare min: real arms are transient.
+        // Bars calibrated on linux, which ships. macOS reads higher.
         let mean_coherence = sum_coherence / window_ticks as f32;
         let mean_coverage = sum_coverage / window_ticks as f32;
         assert!(
@@ -6066,7 +6053,6 @@ mod tests_dynamics {
             "gas unresolved at {min_gas_cells:?}"
         );
         // The only bar here that reads amount rather than shape.
-        // galaxy-gen#7051, docs/star-metrics.md.
         assert!(
             min_core_density.0 >= 0.55,
             "resolved core emptied at {min_core_density:?}"
@@ -6190,7 +6176,7 @@ mod tests_dynamics {
             max_width.0
         );
         // "star_forming" is in the name and nothing measured it: an over-firing
-        // drain empties this to zero stars. Shipped 12.6-14.1k. galaxy-gen#7051.
+        // drain empties this to zero stars. Shipped 12.6-14.1k.
         assert!(min_stars.0 >= 5000, "star field collapsed at {min_stars:?}");
         assert!(
             min_occupied.0 >= 250,
@@ -6247,7 +6233,7 @@ mod tests_dynamics {
     #[test]
     fn test_gas_dissipation_relaxes_toward_circular_flow_not_rest() {
         // Mechanism guard: dissipation pulls toward the circular flow, NOT
-        // toward zero. A cell at rest must spin UP. docs/integrator.md.
+        // toward zero. A cell at rest must spin UP.
         let mut g = Galaxy::new(20, 0);
         // Isolate axisymmetric flow relaxation from the spiral scenarios'
         // additional non-axisymmetric density-wave force.
@@ -6303,7 +6289,7 @@ mod tests_golden {
         h
     }
 
-    /// Mass field after 100 ticks per scenario. Last recaptured for #70.
+    /// Mass field after 100 ticks per scenario.
     /// DRAGON: recapture only for a deliberate change, and say so.
     #[test]
     fn test_golden_mass_field_per_scenario() {

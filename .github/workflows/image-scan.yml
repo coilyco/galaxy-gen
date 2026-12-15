@@ -1,4 +1,4 @@
-# Scans what GHCR already holds for this package, on demand (COI-4889).
+# Scans what GHCR already holds for this package, on demand.
 name: image-scan
 
 on:

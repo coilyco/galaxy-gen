@@ -1,5 +1,5 @@
 # The Rust and JS gate through the same `just` verbs a developer runs. It is also the
-# `test` job of build-publish. Why the job timeout: .agents/skills/coding-galaxy-gen-internals/references/ci-timeouts.md
+# `test` job of build-publish.
 name: ci
 
 on:

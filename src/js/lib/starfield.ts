@@ -41,11 +41,11 @@ const FADE = 0.55;
 const REFERENCE_AREA = 1280 * 720;
 const STARS_PER_REFERENCE = 1150;
 /// Upper bound so a huge viewport cannot run the count away. Resize
-/// stability comes from normalized coords - see docs/starfield.md.
+/// stability comes from normalized coords.
 const STAR_COUNT_CAP = 2400;
 
 /// Indices into the renderer's `GAS_TIERS`. The [OIII] teal tier (3)
-/// is deliberately absent - see docs/starfield.md.
+/// is deliberately absent.
 const NEBULA_TIER_WEIGHTS = [0, 0, 0, 1, 1, 2];
 
 /// Haze fades inside this fraction of the short edge, leaving the disk
@@ -55,7 +55,7 @@ const CENTER_KEEPOUT = 0.42;
 const NEBULA_CLOUDS = 6;
 const NEBULA_STAMPS = 140;
 /// Well above the sprites' own alpha: the galaxy stacks dozens per
-/// pixel, the backdrop spreads them thinly. See docs/starfield.md.
+/// pixel, the backdrop spreads them thinly.
 const NEBULA_ALPHA = 0.62;
 const DUST_STAMPS = 14;
 

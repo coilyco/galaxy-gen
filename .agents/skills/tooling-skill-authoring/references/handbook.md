@@ -25,7 +25,7 @@ Flat is the only shape. Nested skill directories are invisible to the loader.
 
 Two families are currently allowed. Both `enforce_status: false` (no status line required).
 
-* `coding-galaxy-gen-*` - design and reference skills scoped to this repo. Three skills today: `-astrophysics`, `-cosmology`, `-references`.
+* `coding-galaxy-gen-*` - design and reference skills scoped to this repo. One skill today: `-internals`.
 * `tooling-*` - agent-ecosystem meta. One skill today: `tooling-skill-authoring`.
 
 Adding a new family:

@@ -1,5 +1,4 @@
 //! Process registry: causality written down, checkable, greppable.
-//! See docs/processes-events.md.
 //!
 //! The registry is a static list, not a framework - no dynamic topological
 //! sorting, no parallel scheduling. The scheduler in `Galaxy::tick` runs
@@ -282,7 +281,7 @@ static REGISTRY: &[ProcessDescriptor] = &[
 ];
 
 /// True when `p` is due at `tick`. `ablation::cadence_for` returns the
-/// declared cadence untouched unless a native run overrode it (#66).
+/// declared cadence untouched unless a native run overrode it.
 pub fn is_due(p: &ProcessDescriptor, tick: u64) -> bool {
     let cadence = crate::ablation::cadence_for(p.name, p.cadence);
     tick % cadence == p.phase_offset % cadence

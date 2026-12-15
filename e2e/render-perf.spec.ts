@@ -1,7 +1,7 @@
 import { test, expect, Page } from "@playwright/test";
 
 // Render-only probe: physics is in the worker, so the canvas frame on
-// its own is what decides whether the UI stutters. See docs/performance.md.
+// its own is what decides whether the UI stutters.
 
 // Fresh vs mature stress opposite layers: full gas vs a full star field.
 const PHASES: { name: string; warp: number }[] = [
