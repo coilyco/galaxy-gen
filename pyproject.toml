@@ -1,5 +1,5 @@
 [tool.agentic-os.documentation-layout]
-band = "micro"
+band = "small"
 
 [tool.agentic-os.code-comments]
 # Operational YAML whose inline comments explain the key they sit beside;
