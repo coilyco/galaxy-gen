@@ -354,7 +354,7 @@ test.describe("Galaxy Generator", () => {
     await page.getByTestId("input-galaxy-size").fill("50");
     await page.getByTestId("btn-init").click();
 
-    // Enable WebGPU directly; UI selector was removed.
+    // Enable WebGPU directly.
     await page.evaluate(async () => {
       const fe: any = (window as any).__galaxyGen.frontend;
       await fe.enableWebGPU();
@@ -674,7 +674,7 @@ test.describe("Galaxy Generator", () => {
 
   test("the age ramp spans the measured population rather than collapsing", async ({ page }) => {
     // A ramp scaled to the wrong span still paints every star, just all one
-    // color. Why this asserts the ramp, not pixels: docs/rendering.md.
+    // color.
     await page.goto("/");
     await waitForWasm(page);
 

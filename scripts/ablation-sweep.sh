@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the galaxy-gen#66 stellar-heating ablation matrix and print one
+# Run the stellar-heating ablation matrix and print one
 # vsig-versus-tick table per configuration.
 #
 # The stellar disk starts rotation-dominated and ends pressure-supported.

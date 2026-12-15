@@ -13,7 +13,7 @@ enabled = false
 # resource or key they sit beside, so hoisting them to a top header or docs/
 # would strip that locality. Excluded here (the same escape hatch eco-* repos
 # use to skip code-comments) so the hook still governs Rust/TS/JS source, where
-# the two-line rule fits. See galaxy-gen#24.
+# the two-line rule fits.
 excludes = [
   "deploy/",
   ".github/",

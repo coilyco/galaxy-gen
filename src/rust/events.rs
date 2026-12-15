@@ -1,4 +1,4 @@
-//! Deterministic queued-event model. See docs/processes-events.md.
+//! Deterministic queued-event model.
 //!
 //! Events emitted during tick N are scheduled for tick N+1 and execute in
 //! stable emission order - same-tick recursive execution is structurally
@@ -183,7 +183,6 @@ impl EventQueue {
     }
 
     /// Flat u32 serialization for the worker state round-trip.
-    /// Layout and what it drops: docs/galaxy-rust.md.
     pub fn to_flat(&self) -> Vec<u32> {
         let mut out = Vec::with_capacity(6 + self.pending.len() * 12);
         out.push(self.next_id as u32);

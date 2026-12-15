@@ -23,7 +23,6 @@
 ///
 /// MP4 needs WebCodecs. Where it is missing the format silently reverts
 /// to GIF rather than failing a capture the viewer already started.
-/// See docs/recording.md.
 
 import { GIFEncoder, quantize, applyPalette } from "gifenc";
 import { Output, Mp4OutputFormat, BufferTarget, CanvasSource, QUALITY_HIGH } from "mediabunny";
@@ -54,7 +53,7 @@ export const DEFAULT_OPTIONS: RecorderOptions = {
 };
 
 /// Past this many pending frames, `capture` encodes inline: bounded
-/// memory over a dropped frame. GIF path only. See docs/recording.md.
+/// memory over a dropped frame. GIF path only.
 const QUEUE_LIMIT = 8;
 
 /// H.264 rejects odd dimensions, so both axes round down to even. GIF

@@ -1,4 +1,4 @@
-//! Ablation switches for the stellar-heating investigation, galaxy-gen#66.
+//! Ablation switches for the stellar-heating investigation.
 //!
 //! The stellar disk starts rotation-dominated (`vsig` above 2.5) and ends
 //! pressure-supported (below 0.5) by t=2500. Two candidate fixes were tried
@@ -12,9 +12,7 @@
 //! golden fields while it sits here inert.
 //!
 //! Reading the switches from the sim rather than hand-editing constants per
-//! run is deliberate. The previous sweep on #66 had to be retracted because
-//! a constant was reverted in the probe but not at the call site, and the
-//! probe was believed. A switch the kernel itself reads cannot drift from
+//! run is deliberate. A switch the kernel itself reads cannot drift from
 //! what actually ran, and `debug-sim` prints the resolved configuration.
 //!
 //! Only two force paths reach a star: the coarse gravity field
@@ -23,8 +21,6 @@
 //! `STAR_WAVE_COUPLING` is 0.0 and supernovae kick gas, not stars. The
 //! switches below cover both live paths and the birth velocities that set
 //! the population's initial dispersion.
-//!
-//! Per-switch reasoning lives in docs/ablation.md.
 
 use std::sync::OnceLock;
 
@@ -38,7 +34,7 @@ pub struct Ablation {
     /// small-scale clumpiness while keeping the large-scale pattern.
     pub field_smooth_passes: u32,
     /// Override the shipped axisymmetric star field. `0` restores the raw
-    /// clumpy field - the control the #70 numbers were taken against.
+    /// clumpy field.
     pub axisymmetric_field: Option<bool>,
     /// Leave stars out of the quadtree the star field is built from, isolating
     /// stellar self-gravity from gas clumpiness.
@@ -50,7 +46,7 @@ pub struct Ablation {
     /// center of mass, so the population is born cold.
     pub no_birth_dispersion: bool,
     /// Override the per-scenario newborn orbital ratio cap. `0` disables it,
-    /// leaving only the absolute cap - the pre-#70 control.
+    /// leaving only the absolute cap.
     pub birth_orbit_ratio_cap: Option<f32>,
     /// Override `STAR_WAVE_COUPLING`, normally 0.0: the fraction of the analytic
     /// spiral and ring density-wave force that also acts on stars.
@@ -62,7 +58,7 @@ pub struct Ablation {
     /// a dense cell defers ignition. Higher lets more gas ignite.
     pub collapse_radiation_resist: Option<f32>,
     /// Override the per-scenario isotropic birth dispersion, as a multiple of
-    /// local circular speed. `0` births cold - the pre-#70 control.
+    /// local circular speed. `0` births cold.
     pub birth_velocity_dispersion: Option<f32>,
     /// Reference domain size for the sim's absolute length constants. Every length
     /// is scaled by `size / reference`, making any run a scaled copy.

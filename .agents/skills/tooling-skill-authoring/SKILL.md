@@ -29,7 +29,7 @@ All skills sit flat under `.agents/skills/`. No nesting. Sub-skill directories a
 
 Galaxy-gen's [`categories.yaml`](../categories.yaml) currently allows two families:
 
-* `coding-galaxy-gen-*` - design and reference skills scoped to this repo's procedural galaxy sim. The three current skills (`-astrophysics`, `-cosmology`, `-references`) all live here.
+* `coding-galaxy-gen-*` - design and reference skills scoped to this repo's procedural galaxy sim. The one current skill (`-internals`) lives here.
 * `tooling-*` - agent-ecosystem meta. Only `tooling-skill-authoring` for now.
 
 Adding a new prefix or exact-name skill: edit `categories.yaml`, then create the directory. The validator rejects unknown names by design.

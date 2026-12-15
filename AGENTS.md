@@ -8,7 +8,7 @@ Workspace conventions load globally via `~/.claude/CLAUDE.md` -> `agentic-os-kai
 
 ---
 
-Galaxy-gen is a Rust → WASM → JS galaxy generation simulation. Gravitational physics are computed in Rust, compiled to WebAssembly via `wasm-pack`, and visualized with React + D3 in the browser. See [docs/development.md](docs/development.md) for architecture details.
+Galaxy-gen is a Rust → WASM → JS galaxy generation simulation. Gravitational physics are computed in Rust, compiled to WebAssembly via `wasm-pack`, and visualized with React + D3 in the browser.
 
 Before second-guessing a non-obvious choice (`getrandom` `wasm_js` backend, binaryen flags, the `Galaxy` immutable-style API), check `git log` and recent commit messages for the rationale - there is usually prior context.
 
@@ -16,56 +16,22 @@ Before second-guessing a non-obvious choice (`getrandom` `wasm_js` backend, bina
 
 Load-bearing files you will touch most often:
 
-- `src/rust/galaxy.rs` - core simulation (`Galaxy` + `Cell` structs, gravity, seeding, `tick`). All unit tests live in `mod tests_*` blocks at the bottom.
-- `src/rust/lib.rs` - crate root; re-exports `galaxy`.
-- `src/js/lib/galaxy.ts` - `Frontend` class; the JS ↔ WASM boundary.
 - `src/js/lib/application.tsx` - React UI (controls + buttons). Test IDs on inputs/buttons (`data-testid="btn-init"` etc.) are load-bearing for E2E.
 - `src/js/lib/dataviz.tsx` - D3 scatter plot into `#dataviz`.
-- `src/js/lib/recorder.ts` - client-side GIF and MP4 capture. Subscribes to `dataviz.setFrameListener`; see `docs/recording.md`.
-- `src/js/lib/starfield.ts` - seeded deep-space backdrop, built from the renderer's own sprites; see `docs/starfield.md`.
-- `src/js/lib/styles.css` - custom styles (dark theme, galaxy-gen palette).
-- `e2e/galaxy.spec.ts` - Playwright end-to-end tests.
-- `e2e/visual-capture.spec.ts` - before-and-after visual harness; see
-  [docs/recording.md](docs/recording.md).
-- `playwright.config.ts` - Playwright config; auto-boots webpack-dev-server.
-- `webpack.config.js` - dev server (HMR + live-reload on `pkg/` changes).
-
-## Dev Loop
-
-```bash
-just install
-just test-rust
-just test-e2e
-just test
-just dev
-just dev-js
-just dev-rust
-just build-js-prod
-```
-
-Raw commands: `cargo test`, `cargo clippy -- -D warnings`, `cargo fmt`, `wasm-pack build` (output `pkg/`, gitignored), `npm run dev` (HMR :8081), `npm run test:e2e[:ui]` (Playwright), `npm run lint` / `format`.
+- `e2e/visual-capture.spec.ts` - before-and-after visual harness.
 
 ## Conventions
 
 - Rust public API crosses the WASM boundary via `#[wasm_bindgen]`; keep private helpers in plain `impl` blocks.
 - `Galaxy` is immutable-style: `seed()` and `tick()` return new instances.
-- The grid is a flat `Vec<Cell>` indexed by `row * size + col`.
 - Physics is stored as magnitude + degrees, not x/y vectors - convert at computation boundaries.
 - React state is plain `useState` - no state library.
-- Use `data-testid` on any UI element that an E2E test asserts against.
 - Commits that change the WASM surface should mention it in the subject line (e.g. `wasm: expose mass() typed array`) so `git log --grep=wasm` is useful.
 
 ## Scope-shape signals
 
 README lists nine inspirational sibling projects. Consult it when evaluating
-scope adds. `docs/performance.md` is load-bearing for the inner loop.
-
-## Key References
-
-- wasm-bindgen book: https://rustwasm.github.io/wasm-bindgen/
-- wasm-pack: https://rustwasm.github.io/wasm-pack/
-- `getrandom` `wasm_js` backend (why 0.3 needs explicit config): see https://docs.rs/getrandom/0.3/getrandom/#webassembly-support
-- Playwright: https://playwright.dev/docs/intro
+scope adds.
 
 ## CI
 

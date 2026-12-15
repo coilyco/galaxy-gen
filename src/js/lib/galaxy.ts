@@ -8,7 +8,7 @@ export interface Cell {
 }
 
 /** Mirror of Rust `Scenario`, kept in sync manually. A `start => end-shape`
- * pair - seeder plus steering constants. See docs/scenarios.md. */
+ * pair - seeder plus steering constants. */
 export enum Scenario {
   BangRing = 0,
   BangSpiral = 1,

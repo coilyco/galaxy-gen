@@ -5,7 +5,7 @@ build_wasm() {
   wasm-pack build
 }
 
-# wasm-pack fetches the wasm-bindgen CLI with no timeout and stalls (galaxy-gen#89), so
+# wasm-pack fetches the wasm-bindgen CLI with no timeout and stalls, so
 # get the pinned one here, bounded. wasm-pack uses a matching one on PATH.
 prefetch_wasm_bindgen() {
   local version target dir
@@ -54,7 +54,7 @@ case "${1:-}" in
   install)
     cargo build
     # Unconditional install would overwrite dev-base's pinned wasm-pack in the
-    # shared CARGO_HOME/bin with a floating one (galaxy-gen#74).
+    # shared CARGO_HOME/bin with a floating one.
     if ! command -v wasm-pack >/dev/null 2>&1; then
       cargo install wasm-pack
     fi

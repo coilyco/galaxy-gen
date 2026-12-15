@@ -53,7 +53,7 @@ struct Metrics {
     /// from a pressure-supported mush (<0.7).
     v_over_sigma: f64,
     /// The same ratio for three age cohorts, in sim-time units. Pooled `vsig`
-    /// cannot tell heating from generational offset. See docs/ablation.md.
+    /// cannot tell heating from generational offset.
     v_over_sigma_young: f64,
     v_over_sigma_mid: f64,
     v_over_sigma_old: f64,
@@ -222,7 +222,7 @@ fn main() {
         .and_then(|a| a.parse().ok())
         .unwrap_or(12345);
     let scenario_filter: Option<usize> = std::env::args().nth(5).and_then(|a| a.parse().ok());
-    // Print the resolved #66 ablation switches, so a captured run records the
+    // Print the resolved ablation switches, so a captured run records the
     // physics it was produced under rather than leaving it to shell history.
     println!(
         "ablation: {}",

@@ -47,7 +47,7 @@ build-wasm *ARGS:
 debug-sim *ARGS:
     @bash scripts/just-command.sh debug-sim "$@"
 
-# Run the stellar-heating ablation matrix (galaxy-gen#66) and print vsig per configuration.
+# Run the stellar-heating ablation matrix and print vsig per configuration.
 ablation-sweep *ARGS:
     @bash scripts/ablation-sweep.sh "$@"
 
