@@ -45,6 +45,7 @@ describe("sentry", () => {
     expect(Sentry.getClient().getIntegrationByName("BrowserTracing")).toBeDefined();
     Sentry.getActiveSpan()?.end();
     envelopes.length = 0;
+    Sentry.addBreadcrumb({ category: "fetch", data: { url: "/b?input=crumb-marker" } });
     Sentry.startSpan({ name: "load", op: "pageload", forceTransaction: true }, () => {
       const attributes = { "http.url": "/a?input=url-marker", "http.query": "?q=param-marker" };
       Sentry.startSpan({ name: "GET /a?x=name-marker", attributes }, () => {});
@@ -54,7 +55,7 @@ describe("sentry", () => {
     const traces = sent("transaction");
     expect(traces).toHaveLength(1);
     const dump = JSON.stringify(traces);
-    for (const marker of ["query", "hash", "url", "param", "name", "value"]) {
+    for (const marker of ["query", "hash", "url", "param", "name", "value", "crumb"]) {
       expect(dump).not.toContain(`${marker}-marker`);
     }
     expect((traces[0] as { spans: unknown[] }).spans).toHaveLength(2);

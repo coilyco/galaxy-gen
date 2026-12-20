@@ -59,6 +59,9 @@ export function beforeSend(event: ErrorEvent): ErrorEvent {
 
 export function beforeSendTransaction<T extends Event>(event: T): T {
   scrubEvent(event);
+  // A timing trace needs neither, and both repeat urls with their queries.
+  delete event.breadcrumbs;
+  delete event.request?.headers?.["Referer"];
   if (event.request?.url) event.request.url = withoutQuery(event.request.url) as string;
   if (event.request) delete event.request.query_string;
   const trace = event.contexts?.trace;
