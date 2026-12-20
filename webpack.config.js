@@ -24,6 +24,7 @@ module.exports = {
         loader: "babel-loader",
         exclude: /node_modules|[\\/]pkg[\\/]/,
       },
+      { resourceQuery: /raw/, type: "asset/source" },
       {
         test: /\.(css)$/,
         use: [{ loader: "style-loader" }, { loader: "css-loader" }, { loader: "postcss-loader" }],
