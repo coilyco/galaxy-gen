@@ -13,16 +13,16 @@ module.exports = {
   },
   resolve: {
     extensions: [".ts", ".tsx", ".js", ".wasm", ".css"],
-    // Follow symlinks so edits to the wasm-pack output under pkg/
-    // (linked into node_modules/galaxy_gen_backend) trigger rebuilds.
-    symlinks: false,
+    // pkg/ is uncommitted wasm-pack output, so an alias and not a `file:` dependency,
+    // which Dependabot cannot fetch.
+    alias: { galaxy_gen_backend: path.resolve(__dirname, "pkg") },
   },
   module: {
     rules: [
       {
         test: /\.(js|jsx|ts|tsx)$/,
         loader: "babel-loader",
-        exclude: /node_modules/,
+        exclude: /node_modules|[\\/]pkg[\\/]/,
       },
       {
         test: /\.(css)$/,
@@ -39,13 +39,8 @@ module.exports = {
   mode: "development",
   devtool: "eval-cheap-module-source-map",
   watchOptions: {
-    ignored: ["**/node_modules/**", "!**/node_modules/galaxy_gen_backend/**"],
+    ignored: ["**/node_modules/**"],
     aggregateTimeout: 200,
-  },
-  snapshot: {
-    // Exclude the symlinked wasm-pack output from the otherwise immutable
-    // node_modules tree so cargo-watch rebuilds do not serve stale WASM.
-    managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!galaxy_gen_backend)/],
   },
   devServer: {
     hot: true,

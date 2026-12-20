@@ -42,7 +42,6 @@
     "eslint": "^9.39.4",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "galaxy_gen_backend": "file:pkg",
     "gifenc": "^1.0.3",
     "jsdom": "^29.1.1",
     "mediabunny": "^1.52.3",

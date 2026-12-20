@@ -68,7 +68,6 @@ case "${1:-}" in
     npm ci
     prefetch_wasm_bindgen
     build_wasm
-    npm install ./pkg --no-save
     ;;
   test-rust)
     test_rust
