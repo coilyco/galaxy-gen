@@ -12,7 +12,7 @@ The Galaxy is immutable-style — methods like `seed()`, `tick()` return new Gal
 ### WASM Bridge
 
 - Built with `wasm-pack`, output goes to `pkg/` (gitignored)
-- The JS package.json references `"galaxy_gen_backend": "file:pkg"` as a dev dependency
+- Imports of `galaxy_gen_backend` resolve to `pkg/` through the webpack and tsconfig aliases
 
 ### JavaScript Frontend (`src/js/`)
 

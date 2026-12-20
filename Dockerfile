@@ -27,7 +27,6 @@ RUN wasm-pack build --release --out-dir pkg
 COPY package.json package-lock.json ./
 COPY webpack.config.js postcss.config.js tsconfig.json ./
 RUN npm ci
-RUN npm install ./pkg --no-save
 
 # The browser DSN is public by design, but it stays out of tracked files.
 ARG SENTRY_DSN=""

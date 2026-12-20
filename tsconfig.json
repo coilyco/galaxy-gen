@@ -17,7 +17,8 @@
     "allowJs": true,
     "checkJs": false,
     "sourceMap": true,
-    "noEmit": true
+    "noEmit": true,
+    "paths": { "galaxy_gen_backend/*": ["./pkg/*"] }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist", "pkg", "target"]

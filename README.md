@@ -30,8 +30,8 @@ See the [justfile](justfile) for the full command catalog and
 - `src/rust/galaxy.rs` - core gas, stellar, black-hole, event, seeding, and
   tick simulation. Unit tests live in `mod tests_*` blocks at the bottom.
 - `src/rust/lib.rs` - crate root that re-exports `galaxy`.
-- `pkg/` - `wasm-pack` output: `.wasm` + `.js` + `.d.ts`. Gitignored and linked
-  into `node_modules/galaxy_gen_backend` by `npm install ./pkg`.
+- `pkg/` - `wasm-pack` output: `.wasm` + `.js` + `.d.ts`. Gitignored, and imported
+  as `galaxy_gen_backend` through the webpack and tsconfig aliases.
 - `src/js/lib/galaxy.ts` - `Frontend` class and the JS/WASM boundary.
 - `src/js/lib/application.tsx` - React UI (inputs, buttons, `data-testid`s).
 - `src/js/lib/dataviz.tsx` - layered canvas renderer in `#dataviz`.
