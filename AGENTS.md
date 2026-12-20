@@ -48,10 +48,11 @@ The gate is the test suite rather than a review. Merge only with
 `just test-rust`, `just check-js`, and `just test-js` green, and never with
 `--no-verify`.
 
-It does not roll the public site. The deploy repo pins an exact source SHA and
-rolls only when its own `services/galaxy-gen/**` changes.
-Auto-rolling from an upstream push here still needs cross-repo dispatch
-(deploy#11).
+**A merge to `main` rolls the public site with no further step.** Once
+`build-publish` publishes the image, the deploy repo's `reconcile-pins.sh` bumps
+`IMAGE_SHA` in `services/galaxy-gen/values.env` through a bot pull request, and
+its merge rolls the site, about 15 minutes after publish as measured on
+2026-12-20 (COI-614).
 
 ## Deploy
 
