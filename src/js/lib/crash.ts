@@ -1,9 +1,9 @@
-// Sentry for crashes only: uncaught errors and
-// render crashes, fully annotated, with user-data keys scrubbed.
+// Sentry for uncaught errors, render crashes and page-load traces, with
+// user-data keys scrubbed from both.
 import * as Sentry from "@sentry/react";
-import type { Breadcrumb, ErrorEvent } from "@sentry/react";
+import type { Breadcrumb, ErrorEvent, Event } from "@sentry/react";
 
-const EVENTS_PER_MINUTE = 20;
+const TRACES_SAMPLE_RATE = 1.0;
 const SCRUBBED = "[Filtered]";
 
 // Names that hold what a visitor typed or chose, rather than what the app did.
@@ -20,15 +20,6 @@ export const USER_DATA_KEYS = new Set([
   "cookie",
 ]);
 
-const sent: number[] = [];
-
-export function withinBudget(now: number): boolean {
-  while (sent.length > 0 && sent[0] < now - 60_000) sent.shift();
-  if (sent.length >= EVENTS_PER_MINUTE) return false;
-  sent.push(now);
-  return true;
-}
-
 export function scrub(value: unknown, depth = 0): unknown {
   if (depth > 8 || value === null || typeof value !== "object") return value;
   if (Array.isArray(value)) return value.map((item) => scrub(item, depth + 1));
@@ -39,13 +30,43 @@ export function scrub(value: unknown, depth = 0): unknown {
   return out;
 }
 
+// A query string or fragment on a URL holds what a visitor chose.
+export function withoutQuery(value: unknown): unknown {
+  if (typeof value !== "string" || !/^(https?:\/\/|\/)/.test(value)) return value;
+  return value.split(/[?#]/)[0];
+}
+
+function scrubAttributes<T extends object>(data: T): T {
+  const out = scrub(data) as Record<string, unknown>;
+  for (const [key, item] of Object.entries(out)) {
+    out[key] = /(^|\.)(query|fragment)$/.test(key) ? SCRUBBED : withoutQuery(item);
+  }
+  return out as T;
+}
+
 // Only the parts that can carry user data are scrubbed, so the exception stays readable.
-export function beforeSend(event: ErrorEvent): ErrorEvent | null {
-  if (!withinBudget(Date.now())) return null;
+function scrubEvent<T extends Event>(event: T): T {
   if (event.request) event.request = scrub(event.request) as ErrorEvent["request"];
   if (event.extra) event.extra = scrub(event.extra) as ErrorEvent["extra"];
   if (event.contexts) event.contexts = scrub(event.contexts) as ErrorEvent["contexts"];
   if (event.breadcrumbs) event.breadcrumbs = event.breadcrumbs.map(beforeBreadcrumb);
+  return event;
+}
+
+export function beforeSend(event: ErrorEvent): ErrorEvent {
+  return scrubEvent(event);
+}
+
+export function beforeSendTransaction<T extends Event>(event: T): T {
+  scrubEvent(event);
+  if (event.request?.url) event.request.url = withoutQuery(event.request.url) as string;
+  if (event.request) delete event.request.query_string;
+  const trace = event.contexts?.trace;
+  if (trace?.data) trace.data = scrubAttributes(trace.data);
+  for (const span of event.spans ?? []) {
+    span.data = scrubAttributes(span.data ?? {});
+    if (span.description) span.description = span.description.split("?")[0];
+  }
   return event;
 }
 
@@ -57,12 +78,14 @@ export function initCrashReporting(dsn: string): boolean {
   if (!dsn) return false;
   try {
     // Default integrations stay on for annotation. None of them turns a handled
-    // error or a console line into an event, and no tracing or replay is added.
+    // error or a console line into an event, and no replay is added.
     Sentry.init({
       dsn,
       sendDefaultPii: false,
-      tracesSampleRate: 0,
+      integrations: [Sentry.browserTracingIntegration()],
+      tracesSampleRate: TRACES_SAMPLE_RATE,
       beforeSend,
+      beforeSendTransaction,
       beforeBreadcrumb,
     });
     return true;
