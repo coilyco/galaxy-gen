@@ -32,7 +32,7 @@ The Galaxy is immutable-style — methods like `seed()`, `tick()` return new Gal
 
 ### CI
 
-- GitHub Actions (`.github/workflows/action.yml`): `rust`, `js`, and browser `e2e` on PRs, each installing its own toolchain.
+- GitHub Actions (`.github/workflows/action.yml`): `rust` and `js` on PRs, each installing its own toolchain.
 - GitHub Actions (`.github/workflows/ci.yml` on PRs, and as the `test` job of `build-publish.yml` on `main`) runs the `just` verbs for the Rust and JS gates.
 
 ## Commands
@@ -44,8 +44,6 @@ just test
 just build-js-prod
 ```
 
-To refresh the README animation, start the dev server and run `just capture-readme`. Set `GALAXY_CAPTURE_URL` when the server is not on port 8081. The command writes `docs/project-galaxy-gen.next.gif` and refuses to overwrite either an earlier candidate or the tracked GIF. After inspection, `just promote-readme` replaces the tracked asset with that candidate.
-
 ## Key Conventions
 
 - Rust code uses `wasm_bindgen` for the public API boundary; private methods are plain `impl` blocks
@@ -53,9 +51,9 @@ To refresh the README animation, start the dev server and run `just capture-read
 - Physics accumulates cartesian acceleration and preserves fractional gas positions between grid transfers
 - Tests are organized in `mod tests_*` blocks at the bottom of `galaxy.rs`
 - Frontend state is managed with React `useState` hooks (no state library)
-- ESLint, Prettier, TypeScript, Rust formatting, Clippy, and browser tests run through `just` verbs
+- ESLint, Prettier, TypeScript, Rust formatting, Clippy, and Vitest run through `just` verbs
 
 ## Dependencies
 
 - Rust: `wasm-bindgen`, `rand`, `console_error_panic_hook`
-- JS: React, TypeScript, webpack, Tailwind, Playwright
+- JS: React, TypeScript, webpack, Tailwind, Vitest, jsdom

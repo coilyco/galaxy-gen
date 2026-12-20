@@ -11,7 +11,7 @@ set positional-arguments
 default:
     @just --list --unsorted
 
-# Install Rust, WASM, and JS deps (cargo build + wasm-pack + npm install + playwright install).
+# Install Rust, WASM, and JS deps (cargo build + wasm-pack + npm install).
 install *ARGS:
     @bash scripts/just-command.sh install "$@"
 
@@ -63,14 +63,6 @@ check-js *ARGS:
 format-files *ARGS:
     @npx prettier --write "$@"
 
-# Capture the fixed-seed README GIF candidate from a running dev server.
-capture-readme *ARGS:
-    @bash scripts/just-command.sh capture-readme "$@"
-
-# Replace the tracked README GIF with an inspected capture candidate.
-promote-readme *ARGS:
-    @bash scripts/just-command.sh promote-readme "$@"
-
 # Run the Rust/WASM watcher and webpack dev server. GALAXY_DEV_PORT overrides port 8081.
 dev *ARGS:
     @bash scripts/just-command.sh dev "$@"
@@ -83,21 +75,13 @@ dev-js *ARGS:
 dev-rust *ARGS:
     @bash scripts/just-command.sh dev-rust "$@"
 
-# Run Playwright end-to-end tests.
-test-e2e *ARGS:
-    @bash scripts/just-command.sh test-e2e "$@"
+# Run the browser-free JS tests. Needs pkg/ from ci-setup or build-wasm.
+test-js *ARGS:
+    @bash scripts/just-command.sh test-js "$@"
 
 # Attribute one native tick to each process in the registry. Takes size and tick count.
 perf-profile *ARGS:
     @bash scripts/just-command.sh perf-profile "$@"
-
-# Run the render-frame and live frame-pacing probes against system Chrome on real GPU.
-test-perf *ARGS:
-    @bash scripts/just-command.sh test-perf "$@"
-
-# Run Playwright tests in UI mode.
-test-e2e-ui *ARGS:
-    @bash scripts/just-command.sh test-e2e-ui "$@"
 
 # Build the docker image locally with BuildKit cache.
 build-docker *ARGS:
@@ -111,7 +95,7 @@ image-publish-check *ARGS:
 run-docker *ARGS:
     @bash scripts/just-command.sh run-docker "$@"
 
-# Run the Rust and Playwright test suites.
+# Lint Rust, then run the Rust and JS test suites.
 test *ARGS:
     @bash scripts/just-command.sh test "$@"
 

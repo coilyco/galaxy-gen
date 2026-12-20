@@ -7,15 +7,12 @@
     "dev": "webpack serve --open",
     "dev:wasm": "cargo watch -w src/rust -w Cargo.toml -s 'wasm-pack build --dev'",
     "dev:all": "npm run dev:wasm & npm run dev",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed",
-    "pretest:e2e": "wasm-pack build && npm install ./pkg --no-save",
-    "lint": "eslint 'src/**/*.{ts,tsx,js,jsx}' 'e2e/**/*.{ts,tsx}'",
-    "lint:fix": "eslint --fix 'src/**/*.{ts,tsx,js,jsx}' 'e2e/**/*.{ts,tsx}'",
-    "format": "prettier --write 'src/**/*.{ts,tsx,js,jsx,css}' 'e2e/**/*.{ts,tsx}' '*.{js,json,jsonc,md}'",
-    "format:check": "prettier --check 'src/**/*.{ts,tsx,js,jsx,css}' 'e2e/**/*.{ts,tsx}' '*.{js,json,jsonc,md}'",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.e2e.jsonc"
+    "test": "vitest run",
+    "lint": "eslint 'src/**/*.{ts,tsx,js,jsx}' 'tests/**/*.{ts,tsx}'",
+    "lint:fix": "eslint --fix 'src/**/*.{ts,tsx,js,jsx}' 'tests/**/*.{ts,tsx}'",
+    "format": "prettier --write 'src/**/*.{ts,tsx,js,jsx,css}' 'tests/**/*.{ts,tsx}' '*.{js,json,jsonc,md}'",
+    "format:check": "prettier --check 'src/**/*.{ts,tsx,js,jsx,css}' 'tests/**/*.{ts,tsx}' '*.{js,json,jsonc,md}'",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.jsonc"
   },
   "babel": {
     "presets": [
@@ -29,7 +26,6 @@
     "@babel/preset-env": "^7.29.2",
     "@babel/preset-react": "^7.28.5",
     "@babel/preset-typescript": "^7.28.5",
-    "@playwright/test": "^1.59.1",
     "@sentry/react": "10.75.3",
     "@tailwindcss/postcss": "^4.2.3",
     "@types/node": "^25.6.0",
@@ -48,6 +44,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "galaxy_gen_backend": "file:pkg",
     "gifenc": "^1.0.3",
+    "jsdom": "^29.1.1",
     "mediabunny": "^1.52.3",
     "postcss": "^8.5.10",
     "postcss-loader": "^8.2.1",
@@ -58,6 +55,7 @@
     "tailwindcss": "^4.2.3",
     "ts-loader": "^9.5.7",
     "typescript": "^6.0.2",
+    "vitest": "^5.1.2",
     "webpack": "^5.106.1",
     "webpack-cli": "^7.0.2",
     "webpack-dev-server": "^5.2.3"

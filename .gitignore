@@ -5,7 +5,4 @@ pkg/
 node_modules/
 .claude/settings.local.json
 .claude/worktrees/
-# Playwright
-playwright-report/
-test-results/
 .cache/

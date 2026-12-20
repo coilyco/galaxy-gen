@@ -1,0 +1,5 @@
+// The browser-free tests, typechecked against the same DOM libs as src/.
+{
+  "extends": "./tsconfig.json",
+  "include": ["tests/js/**/*", "src/js/global.d.ts"],
+}
