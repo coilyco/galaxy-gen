@@ -36,7 +36,7 @@ scope adds.
 ## CI
 
 GitHub Actions on `ubuntu-latest` (public repo, never the kserv runner, COI-3096):
-`.github/workflows/action.yml` runs `rust` and `js` on PRs to `main`, and
+`.github/workflows/action.yml` runs `rust`, `js` and `image` (the `builder` stage) on PRs to `main`, and
 `ci.yml` runs the `just` verbs (`ci-setup`, `lint-rust`, `test-rust`, `check-js`, `test-js`) on
 PRs and as the `test` job of `build-publish.yml` on `main`. Each job installs its own
 toolchain, with a pinned binaryen from `scripts/ci/install-binaryen.sh`.
