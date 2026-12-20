@@ -36,7 +36,7 @@ See the [justfile](justfile) for the full command catalog and
 - `src/js/lib/application.tsx` - React UI (inputs, buttons, `data-testid`s).
 - `src/js/lib/dataviz.tsx` - layered canvas renderer in `#dataviz`.
 - `src/js/lib/styles.css` - Tailwind v4 + custom palette.
-- `e2e/galaxy.spec.ts` - Playwright end-to-end tests.
+- `tests/js/` - browser-free tests for the React app, renderer and recorder.
 - `dist/` - production webpack build output (gitignored).
 
 ## Tooling
@@ -47,10 +47,10 @@ See the [justfile](justfile) for the full command catalog and
 - **JS**: webpack 5 + babel (React + TypeScript presets). Tailwind v4 via
   PostCSS.
 - **Lint/format**: ESLint flat config (`eslint.config.mjs`) + Prettier.
-- **Tests**: Rust unit tests via `cargo test`; browser end-to-end via
-  [Playwright](https://playwright.dev/) (`npm run test:e2e`).
-- **CI**: GitHub Actions runs `rust`, `js`, and `e2e` jobs on every push/PR
-  to `main`.
+- **Tests**: Rust unit tests via `just test-rust`, and JS tests via
+  [Vitest](https://vitest.dev/) with jsdom (`just test-js`, no browser).
+- **CI**: GitHub Actions runs `rust` and `js` jobs on PRs to `main`, and the
+  `just` gates on PRs and pushes.
 
 ## Similar projects
 

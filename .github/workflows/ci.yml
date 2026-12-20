@@ -51,6 +51,7 @@ jobs:
       - run: just lint-rust
       - run: just test-rust
       - run: just check-js
+      - run: just test-js
 
       - name: Alert Sentry on main failure
         if: ${{ failure() && github.ref == 'refs/heads/main' }}

@@ -23,7 +23,7 @@ const WARMUP_TICKS: u32 = 8;
 const DT: f32 = 0.5;
 
 /// `seed()` draws a fresh master seed per process, so a mature warmup
-/// varies run to run. Held fixed, matching the e2e perf specs.
+/// varies run to run. Held fixed so runs compare.
 const FIXED_SEED: u64 = 424_242;
 
 fn profile(size: u16, ticks: u32, seed_mass: u16, warmup: u32, seed: u64) {

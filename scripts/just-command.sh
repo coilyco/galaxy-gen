@@ -44,10 +44,8 @@ lint_rust() {
   cargo fmt --check
 }
 
-test_e2e() {
-  build_wasm
-  npm install ./pkg --no-save
-  npx playwright test
+test_js() {
+  npm test -- "$@"
 }
 
 case "${1:-}" in
@@ -60,7 +58,6 @@ case "${1:-}" in
     fi
     build_wasm
     npm install
-    npx playwright install chromium
     ;;
   deps-sync)
     npm install --package-lock-only
@@ -101,19 +98,6 @@ case "${1:-}" in
     npm run lint
     npm run typecheck
     ;;
-  capture-readme)
-    node scripts/capture-readme.mjs
-    ;;
-  promote-readme)
-    candidate="${GALAXY_CAPTURE_OUTPUT:-docs/project-galaxy-gen.next.gif}"
-    tracked="docs/project-galaxy-gen.gif"
-    if [[ "${candidate}" == "${tracked}" || ! -f "${candidate}" ]]; then
-      echo "capture candidate not found or not safely separated: ${candidate}" >&2
-      exit 2
-    fi
-    mv -f -- "${candidate}" "${tracked}"
-    rm -f -- docs/project-galaxy-gen.next.gif docs/project-galaxy-gen.next2.gif
-    ;;
   dev)
     echo "Starting rust watcher + JS dev server (Ctrl-C stops both)"
     trap 'kill 0' INT TERM EXIT
@@ -131,30 +115,19 @@ case "${1:-}" in
   dev-rust)
     cargo watch -w src/rust -w Cargo.toml -s "wasm-pack build && touch src/js/index.js"
     ;;
-  test-e2e)
-    test_e2e
+  test-js)
+    shift
+    test_js "$@"
     ;;
   perf-profile)
     shift
     cargo run --release --bin perf_profile -- "$@"
     ;;
-  test-perf)
-    # Real GPU, not the default config's SwiftShader: Canvas2D cost
-    # attribution is meaningless under software rasterization.
-    build_wasm
-    npm install ./pkg --no-save
-    npx playwright test --config playwright.gpu.config.ts --headed --workers=1 \
-      render-perf runtime-perf
-    ;;
-  test-e2e-ui)
-    build_wasm
-    npm install ./pkg --no-save
-    npx playwright test --ui
-    ;;
   test)
     lint_rust
     test_rust
-    test_e2e
+    build_wasm
+    test_js
     ;;
   build-docker)
     image="${IMAGE_NAME:-galaxy-gen}"

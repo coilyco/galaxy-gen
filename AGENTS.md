@@ -16,9 +16,9 @@ Before second-guessing a non-obvious choice (`getrandom` `wasm_js` backend, bina
 
 Load-bearing files you will touch most often:
 
-- `src/js/lib/application.tsx` - React UI (controls + buttons). Test IDs on inputs/buttons (`data-testid="btn-init"` etc.) are load-bearing for E2E.
+- `src/js/lib/application.tsx` - React UI (controls + buttons). Test IDs on inputs/buttons (`data-testid="btn-init"` etc.) are load-bearing for the tests in `tests/js/`.
 - `src/js/lib/dataviz.tsx` - D3 scatter plot into `#dataviz`.
-- `e2e/visual-capture.spec.ts` - before-and-after visual harness.
+- `tests/js/` - browser-free vitest suite over the real WASM engine. jsdom stands in for the DOM, and its canvas records calls instead of drawing.
 
 ## Conventions
 
@@ -36,8 +36,8 @@ scope adds.
 ## CI
 
 GitHub Actions on `ubuntu-latest` (public repo, never the kserv runner, COI-3096):
-`.github/workflows/action.yml` runs `rust`, `js`, and `e2e` on PRs to `main`, and
-`ci.yml` runs the `just` verbs (`ci-setup`, `lint-rust`, `test-rust`, `check-js`) on
+`.github/workflows/action.yml` runs `rust` and `js` on PRs to `main`, and
+`ci.yml` runs the `just` verbs (`ci-setup`, `lint-rust`, `test-rust`, `check-js`, `test-js`) on
 PRs and as the `test` job of `build-publish.yml` on `main`. Each job installs its own
 toolchain, with a pinned binaryen from `scripts/ci/install-binaryen.sh`.
 
@@ -45,7 +45,7 @@ toolchain, with a pinned binaryen from `scripts/ci/install-binaryen.sh`.
 
 The lane is `pull-request-and-merge`, stated in the Git workflow block below.
 The gate is the test suite rather than a review. Merge only with
-`just test-rust`, `just check-js`, and `just test-e2e` green, and never with
+`just test-rust`, `just check-js`, and `just test-js` green, and never with
 `--no-verify`.
 
 It does not roll the public site. The deploy repo pins an exact source SHA and

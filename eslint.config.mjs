@@ -10,12 +10,10 @@ export default [
       "dist/**",
       "pkg/**",
       "target/**",
-      "playwright-report/**",
-      "test-results/**",
     ],
   },
   {
-    files: ["src/**/*.{ts,tsx,js,jsx}", "e2e/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx,js,jsx}", "tests/**/*.{ts,tsx}"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {

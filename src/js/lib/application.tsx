@@ -303,11 +303,7 @@ export function Interface() {
       setWasmReady(true);
       if (typeof window !== "undefined") {
         (window as any).__galaxyGen = (window as any).__galaxyGen || {};
-        (window as any).__galaxyGen.wasmReady = true;
         (window as any).__galaxyGen.dataviz = dataviz;
-        // Parity tests use these to spin up a galaxy on another backend.
-        (window as any).__galaxyGen.wasm = module;
-        (window as any).__galaxyGen.Frontend = galaxy.Frontend;
       }
     });
     return () => {
@@ -323,8 +319,6 @@ export function Interface() {
     if (typeof window !== "undefined") {
       (window as any).__galaxyGen = (window as any).__galaxyGen || {};
       (window as any).__galaxyGen.frontend = galaxyFrontendRef.current;
-      (window as any).__galaxyGen.worker = workerRef.current;
-      (window as any).__galaxyGen.workerSupported = typeof Worker !== "undefined";
     }
   };
 
