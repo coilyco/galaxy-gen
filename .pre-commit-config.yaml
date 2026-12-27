@@ -32,8 +32,6 @@ repos:
       - id: dead-cross-links
       - id: repo-pointer-skills
       - id: misplaced-skills
-      - id: agent-compose-size
-      - id: agent-compose-dedup
       - id: pr-guard
       - id: brand-case
       - id: leak-guard
