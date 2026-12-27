@@ -35,6 +35,6 @@ What ships. Pairs with [README.md](../README.md) (pitch),
 - `wasm-pack`, webpack 5, Babel, Tailwind v4, ESLint, Prettier, clippy, and
   `cargo fmt`.
 - `debug-sim` probe and `ablation-sweep`.
-- Served on k3s at `galaxy-gen.coilysiren.me` by unprivileged nginx, from a sha-tagged image.
+- Served at `galaxy.coilyco.dev` from S3 behind CloudFront, from the `build-site` artifact.
 - Browser crash and trace reporting to Sentry (`src/js/lib/crash.ts`). The DSN is baked
   at build from the `SENTRY_DSN` secret, set from SSM `/coilysiren/sentry/dsn/galaxy-gen`.

@@ -33,7 +33,7 @@ The Galaxy is immutable-style — methods like `seed()`, `tick()` return new Gal
 ### CI
 
 - GitHub Actions (`.github/workflows/action.yml`): `rust` and `js` on PRs, each installing its own toolchain.
-- GitHub Actions (`.github/workflows/ci.yml` on PRs, and as the `test` job of `build-publish.yml` on `main`) runs the `just` verbs for the Rust and JS gates.
+- GitHub Actions (`.github/workflows/ci.yml` on PRs and every push to `main`) runs the `just` verbs for the Rust and JS gates.
 
 ## Commands
 

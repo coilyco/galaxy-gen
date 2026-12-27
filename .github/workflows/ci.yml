@@ -1,5 +1,4 @@
-# The Rust and JS gate through the same `just` verbs a developer runs. It is also the
-# `test` job of build-publish.
+# The Rust and JS gate through the same `just` verbs a developer runs.
 name: ci
 
 on:

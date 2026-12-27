@@ -38,7 +38,7 @@ scope adds.
 GitHub Actions on `ubuntu-latest` (public repo, never the kserv runner, COI-3096):
 `.github/workflows/action.yml` runs `rust`, `js` and `image` (the `builder` stage) on PRs to `main`, and
 `ci.yml` runs the `just` verbs (`ci-setup`, `lint-rust`, `test-rust`, `check-js`, `test-js`) on
-PRs and as the `test` job of `build-publish.yml` on `main`. Each job installs its own
+PRs and on every push to `main`. Each job installs its own
 toolchain, with a pinned binaryen from `scripts/ci/install-binaryen.sh`.
 
 ## Workflow
@@ -48,23 +48,20 @@ The gate is the test suite rather than a review. Merge only with
 `just test-rust`, `just check-js`, and `just test-js` green, and never with
 `--no-verify`.
 
-**A merge to `main` rolls the public site with no further step.** Once
-`build-publish` publishes the image, the deploy repo's `reconcile-pins.sh` bumps
-`IMAGE_SHA` in `services/galaxy-gen/values.env` through a bot pull request, and
-its merge rolls the site, about 15 minutes after publish as measured on
-2026-12-20 (COI-614).
+**A merge to `main` updates the public site with no further step.** `build-site`
+uploads the `site` artifact, and `coilyco/deploy` publishes the newest one to S3 on
+its hourly run (COI-4985).
 
 ## Deploy
 
-`build-publish.yml` tests, then pushes `ghcr.io/coilyco/galaxy-gen:<full-source-sha>` on
-every push to `main`, with a `workflow_dispatch` retry route (COI-3102). It holds no
-cluster credentials. The Dockerfile builder stage is the official Rust image with Node
+`build-site.yml` uploads the web root of the image build as the `site` artifact on
+every push to `main`, with a `workflow_dispatch` retry route. It holds no cluster or S3
+credentials. The Dockerfile builder stage is the official Rust image with Node
 copied in and the pinned wasm-pack release, replacing the retired dev-base image.
 
-The deploy surface remains in
-[coilyco/deploy](https://github.com/coilyco/deploy) under
-`services/galaxy-gen/`. That repo owns the chart, namespace, rollout, and public
-ingress. It does not build this source. Never add deploy manifests back here.
+The S3 publish lives in [coilyco/deploy](https://github.com/coilyco/deploy)
+(`publish-static-sites.yml`), and the bucket and host in coilyco/infrastructure. That
+repo does not build this source. Never add deploy manifests back here.
 
 ---
 
@@ -72,8 +69,7 @@ ingress. It does not build this source. Never add deploy manifests back here.
 
 Route every dev command through the [`justfile`](justfile). Run verbs with `just <verb>`. The lockdown denies bare invocations of the underlying tools (`cargo`, `wasm-pack`, `npx`, etc.). Add new verbs to that file before invoking them.
 
-Run `just image-publish-check` and `just build-docker` when changing
-the OCI publisher.
+Run `just build-docker` when changing the Dockerfile or `build-site`.
 
 ## Checkout residency
 
