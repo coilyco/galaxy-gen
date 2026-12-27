@@ -34,7 +34,7 @@ jobs:
         with:
           name: site
           path: site-artifact
-          retention-days: 90
+          retention-days: 7
           include-hidden-files: true
           if-no-files-found: error
 
