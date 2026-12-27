@@ -1,6 +1,6 @@
 # galaxy-gen
 
-[![Galaxy Generator interface showing an irregular galaxy evolving into a spiral](docs/galaxy.gif)](https://galaxy-gen.coilysiren.me)
+[![Galaxy Generator interface showing an irregular galaxy evolving into a spiral](docs/galaxy.gif)](https://galaxy.coilyco.dev)
 
 `{ rust → wasm → js }` living-galaxy simulation. Gravitational physics,
 star birth and death, planetary nebulae, Type Ia and core-collapse supernovae,
@@ -73,18 +73,14 @@ External contributors are welcome. Run the pre-commit hooks before your first co
 
 ## Deployment
 
-Deployed to [galaxy-gen.coilysiren.me](https://galaxy-gen.coilysiren.me).
-The deploy surface lives in the deploy monorepo
-([coilyco/deploy](https://github.com/coilyco/deploy),
-`services/galaxy-gen/`), which serves the source-owned image with unprivileged
-nginx on k3s. The `build-publish` workflow pushes
-`ghcr.io/coilyco/galaxy-gen:<full-source-sha>` on every push to `main` (COI-3102).
-The deploy repo owns the chart, rollout, and public ingress.
+Deployed to [galaxy.coilyco.dev](https://galaxy.coilyco.dev), from S3 behind CloudFront.
+The `build-site` workflow uploads the image's web root as the `site` artifact on every
+push to `main`, and [coilyco/deploy](https://github.com/coilyco/deploy) publishes it.
+The bucket and host live in coilyco/infrastructure (`aws-project-sites`).
 
-Validate the local image and publisher:
+Validate the local image:
 
 ```bash
-just image-publish-check
 just build-docker
 ```
 

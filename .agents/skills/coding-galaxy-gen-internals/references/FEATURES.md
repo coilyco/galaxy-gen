@@ -57,9 +57,8 @@ deterministic event queue, and per-(process, tick) RNG streams from the
 - `ablation-sweep`: switch one candidate force off at a time and compare
   the stellar-disk metrics. The browser build always runs the shipped physics.
 - Browser-free Vitest suite in `tests/js/`, plus the native `perf-profile` probe.
-- Served on k3s at `galaxy-gen.coilysiren.me` by unprivileged nginx. GitHub Actions
-  tests the Rust core and pushes a sha-tagged image to `ghcr.io/coilyco/galaxy-gen`
-  that the deploy repo pulls (COI-3102).
+- Served at `galaxy.coilyco.dev` from S3 behind CloudFront. GitHub Actions tests the Rust
+  core and uploads the `site` artifact that the deploy repo publishes (COI-4985).
 
 ## See also
 

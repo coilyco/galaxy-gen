@@ -87,10 +87,6 @@ perf-profile *ARGS:
 build-docker *ARGS:
     @bash scripts/just-command.sh build-docker "$@"
 
-# Parse the trusted GHCR publisher shell contract.
-image-publish-check *ARGS:
-    @bash -n scripts/publish-image.sh "$@"
-
 # Serve the locally built image on :8080 (mirrors the k8s Deployment).
 run-docker *ARGS:
     @bash scripts/just-command.sh run-docker "$@"
