@@ -1,0 +1,46 @@
+# Uploads the image's site tree as the `site` Actions artifact. coilyco/deploy publishes
+# it to S3 and alone holds the S3 keys (COI-4985).
+name: build-site
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Stage the site artifact
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: bash scripts/stage-site-artifact.sh
+
+      - name: Upload the site artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site-artifact
+          retention-days: 90
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Alert Sentry on main failure
+        if: ${{ failure() }}
+        continue-on-error: true
+        env:
+          SENTRY_DSN: ${{ secrets.SENTRY_CI_DSN }}
+        uses: coilyco/.github/actions/alert-sentry@f21386d063a6b7acf8fff11b4b06ad22255e1bda
