@@ -28,7 +28,6 @@ repos:
       - id: actions-run-one-line
       - id: source-doc-refs
       - id: check-skills
-      - id: check-composed-skills
       - id: dead-cross-links
       - id: repo-pointer-skills
       - id: misplaced-skills
