@@ -89,6 +89,10 @@ case "${1:-}" in
     shift
     cargo run --release --bin debug_sim -- "$@"
     ;;
+  radial-profile)
+    shift
+    cargo run --release --bin radial_profile -- "$@"
+    ;;
   build-js-prod)
     build_wasm
     npx webpack --config webpack.config.js --mode production
