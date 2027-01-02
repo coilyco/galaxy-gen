@@ -47,6 +47,10 @@ build-wasm *ARGS:
 debug-sim *ARGS:
     @bash scripts/just-command.sh debug-sim "$@"
 
+# Radial light profile of the resolved star layer as drawn. Native args - [ticks] [size] [seed] [scenario 0-3] [fade_end].
+radial-profile *ARGS:
+    @bash scripts/just-command.sh radial-profile "$@"
+
 # Run the stellar-heating ablation matrix and print vsig per configuration.
 ablation-sweep *ARGS:
     @bash scripts/ablation-sweep.sh "$@"

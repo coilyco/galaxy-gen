@@ -22,6 +22,10 @@ name = "debug_sim"
 path = "benches/debug_sim.rs"
 
 [[bin]]
+name = "radial_profile"
+path = "benches/radial_profile.rs"
+
+[[bin]]
 name = "perf_profile"
 path = "benches/perf_profile.rs"
 
